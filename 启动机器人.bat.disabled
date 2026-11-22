@@ -1,0 +1,13 @@
+@echo off
+REM EmaVwapLong dry-run bot launcher
+REM If bot already running, just open the web UI.
+curl -s -o nul -m 3 http://127.0.0.1:8084/api/v1/ping
+if %errorlevel%==0 (
+  start http://127.0.0.1:8084
+  exit /b
+)
+
+cd /d E:\freqtrade-ema-vwap
+start "EmaVwap Bot (dry-run)" .venv\Scripts\python.exe -m freqtrade trade -c config.json --strategy EmaVwapLong --logfile user_data\bot.log
+timeout /t 30 /nobreak >nul
+start http://127.0.0.1:8084

@@ -10,11 +10,13 @@
 """
 import io
 import json
+import statistics
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
+if __name__ == "__main__":
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 import ccxt
 import requests
@@ -37,11 +39,52 @@ def ema(closes, n):
 
 
 def vol_ratio(klines, n=20):
-    """最近一根已完成K线的量 / 其前 n 根均量。klines 最后一根通常未完成,跳过。"""
+    """最近一根已完成K线的量 / 其前 n 根成交量中位数。最后一根通常未完成,跳过。"""
     if len(klines) < n + 2:
         return None
-    base = sum(k[5] for k in klines[-(n + 2):-2]) / n
+    base = statistics.median(k[5] for k in klines[-(n + 2):-2])
     return klines[-2][5] / base if base else None
+
+
+def judge(d):
+    """返回 (读数, 理由列表),同时保留反转确认与衰竭信号的冲突。"""
+    fb = []
+    for k in d["k15"][-6:]:
+        h, l, c = k[2], k[3], k[4]
+        if h > d["h24"] and c < d["h24"]:
+            fb.append("假突破24h高后收回")
+        elif l < d["l24"] and c > d["l24"]:
+            fb.append("假突破24h低后收回")
+
+    fbv = bool(fb and d["vr15"] is not None and d["vr15"] > 1.5)
+    reversal_reasons = fb + (["假突破伴随放量(15m量比 %.1f)" % d["vr15"]] if fbv else [])
+
+    exhaustion_reasons = []
+    if d["vr1h"] is not None and d["vr1h"] > 2.5:
+        exhaustion_reasons.append("1h高潮量(量比 %.1f > 2.5)" % d["vr1h"])
+    if (d["h24"] and d["price"] >= d["h24"] * 0.995
+            and d["vr1h"] is not None and d["vr1h"] < 0.8):
+        exhaustion_reasons.append("缩量逼近24h高(量价背离嫌疑)")
+    if d["funding"] is not None and abs(d["funding"]) > 0.0005:
+        exhaustion_reasons.append("费率极端(%.3f%%)" % (d["funding"] * 100))
+    if fb and not fbv:
+        exhaustion_reasons.extend(fb + ["收回未放量,警惕反手"])
+
+    if fbv and exhaustion_reasons:
+        # 冲突态表示信号方向相反,默认不出手。
+        return "冲突:反转确认+衰竭警告", reversal_reasons + exhaustion_reasons
+    if fbv:
+        return "反转确认", reversal_reasons
+    if exhaustion_reasons:
+        return "衰竭警告", exhaustion_reasons
+
+    if d["e20_1h"] is not None and d["e50_1h"] is not None:
+        if d["price"] > d["e20_1h"] > d["e50_1h"]:
+            return "延续(多)", ["1h多头排列 C>E20>E50"]
+        if d["price"] < d["e20_1h"] < d["e50_1h"]:
+            return "延续(空)", ["1h空头排列 C<E20<E50"]
+
+    return "垃圾时间", ["1h EMA纠缠,结构不清"]
 
 
 def trend_line(klines, label):

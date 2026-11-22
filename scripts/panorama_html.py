@@ -23,6 +23,7 @@ sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 import ccxt
 import requests
+from panorama import judge
 
 BASE = Path(__file__).resolve().parent.parent
 WEB = BASE / "web"
@@ -48,10 +49,13 @@ def ema(closes, n):
 
 
 def vol_ratio(klines, n=20):
-    """最近一根已完成K线的量 / 其前 n 根均量。klines 最后一根通常未完成,跳过。"""
+    """最近一根已完成K线的量 / 其前 n 根成交量中位数。最后一根通常未完成,跳过。"""
     if len(klines) < n + 2:
         return None
-    base = sum(k[5] for k in klines[-(n + 2):-2]) / n
+    base = sorted(k[5] for k in klines[-(n + 2):-2])
+    middle = len(base) // 2
+    base = (base[middle] if len(base) % 2
+            else (base[middle - 1] + base[middle]) / 2)
     return klines[-2][5] / base if base else None
 
 
@@ -82,43 +86,6 @@ def oi_chg_vs_history(oi):
     except Exception:
         pass
     return None
-
-
-# ---------- 规则引擎 (判据与 巡盘日志.md 三态表一致) ----------
-
-def judge(d):
-    """返回 (读数, 理由列表)。优先级: 反转确认 > 衰竭警告 > 延续 > 垃圾时间。"""
-    fb = []
-
-    for k in d["k15"][-6:]:
-        h, l, c = k[2], k[3], k[4]
-        if h > d["h24"] and c < d["h24"]:
-            fb.append("假突破24h高后收回")
-        elif l < d["l24"] and c > d["l24"]:
-            fb.append("假突破24h低后收回")
-
-    if fb and d["vr15"] and d["vr15"] > 1.5:
-        return "反转确认", fb + ["假突破伴随放量(15m量比 %.1f)" % d["vr15"]]
-
-    warns = []
-    if fb:
-        warns += fb + ["收回未放量,警惕反手"]
-    if d["vr1h"] and d["vr1h"] > 2.5:
-        warns.append("1h高潮量(量比 %.1f > 2.5)" % d["vr1h"])
-    if d["h24"] and d["price"] >= d["h24"] * 0.995 and d["vr1h"] is not None and d["vr1h"] < 0.8:
-        warns.append("缩量逼近24h高(量价背离嫌疑)")
-    if d["funding"] is not None and abs(d["funding"]) > 0.0005:
-        warns.append("费率极端(%.3f%%)" % (d["funding"] * 100))
-    if warns:
-        return "衰竭警告", warns
-
-    if d["e20_1h"] and d["e50_1h"]:
-        if d["price"] > d["e20_1h"] > d["e50_1h"]:
-            return "延续(多)", ["1h多头排列 C>E20>E50"]
-        if d["price"] < d["e20_1h"] < d["e50_1h"]:
-            return "延续(空)", ["1h空头排列 C<E20<E50"]
-
-    return "垃圾时间", ["1h EMA纠缠,结构不清"]
 
 
 # ---------- 渲染 ----------
@@ -356,9 +323,11 @@ function updIntra() {
 
 function vrOf(klines) {
   if (!klines || klines.length < 22) return null;
-  let s = 0;
-  for (let i = klines.length - 22; i < klines.length - 2; i++) s += klines[i][5];
-  const base = s / 20;
+  const volumes = klines.slice(-22, -2).map((k) => k[5]).sort((a, b) => a - b);
+  const middle = Math.floor(volumes.length / 2);
+  const base = volumes.length % 2
+    ? volumes[middle]
+    : (volumes[middle - 1] + volumes[middle]) / 2;
   const last = klines[klines.length - 2][5];
   return base > 0 ? last / base : null;
 }
@@ -370,21 +339,27 @@ function judgeRT(d) {
     if (k[2] > d.h24 && k[4] < d.h24) fb.push('假突破24h高后收回');
     else if (k[3] < d.l24 && k[4] > d.l24) fb.push('假突破24h低后收回');
   }
-  if (fb.length && d.vr15 && d.vr15 > 1.5) return ['反转确认', fb.concat(['假突破伴随放量(15m量比 ' + d.vr15.toFixed(1) + ')'])];
-  const warns = [];
-  if (fb.length) warns.push(fb.join('、') + ',收回未放量,警惕反手');
-  if (d.vr1h && d.vr1h > 2.5) warns.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)');
-  if (d.h24 && d.price >= d.h24 * 0.995 && d.vr1h !== null && d.vr1h < 0.8) warns.push('缩量逼近24h高(量价背离嫌疑)');
-  if (d.funding !== null && Math.abs(d.funding) > 0.0005) warns.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)');
-  if (warns.length) return ['衰竭警告', warns];
-  if (d.e20 && d.e50) {
+  const fbv = fb.length > 0 && d.vr15 !== null && d.vr15 !== undefined && d.vr15 > 1.5;
+  const reversalReasons = fb.slice();
+  if (fbv) reversalReasons.push('假突破伴随放量(15m量比 ' + d.vr15.toFixed(1) + ')');
+
+  const exhaustionReasons = [];
+  if (d.vr1h !== null && d.vr1h !== undefined && d.vr1h > 2.5) exhaustionReasons.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)');
+  if (d.h24 && d.price >= d.h24 * 0.995 && d.vr1h !== null && d.vr1h < 0.8) exhaustionReasons.push('缩量逼近24h高(量价背离嫌疑)');
+  if (d.funding !== null && d.funding !== undefined && Math.abs(d.funding) > 0.0005) exhaustionReasons.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)');
+  if (fb.length && !fbv) exhaustionReasons.push(...fb, '收回未放量,警惕反手');
+
+  if (fbv && exhaustionReasons.length) return ['冲突:反转确认+衰竭警告', reversalReasons.concat(exhaustionReasons, ['（冲突，默认不出手）'])];
+  if (fbv) return ['反转确认', reversalReasons];
+  if (exhaustionReasons.length) return ['衰竭警告', exhaustionReasons];
+  if (d.e20 !== null && d.e20 !== undefined && d.e50 !== null && d.e50 !== undefined) {
     if (d.price > d.e20 && d.e20 > d.e50) return ['延续(多)', ['1h多头排列 C>E20>E50']];
     if (d.price < d.e20 && d.e20 < d.e50) return ['延续(空)', ['1h空头排列 C<E20<E50']];
   }
   return ['垃圾时间', ['1h EMA纠缠,结构不清']];
 }
 
-const READING_CLS = { '延续(多)': 'r-continue', '延续(空)': 'r-continue', '衰竭警告': 'r-warn', '反转确认': 'r-reverse', '垃圾时间': 'r-idle' };
+const READING_CLS = { '延续(多)': 'r-continue', '延续(空)': 'r-continue', '衰竭警告': 'r-warn', '冲突:反转确认+衰竭警告': 'r-warn', '反转确认': 'r-reverse', '垃圾时间': 'r-idle' };
 let curOi = null;
 
 function updAll() {
@@ -510,7 +485,8 @@ def main():
             agent_js = ""
 
     reading_cls = {"延续(多)": "r-continue", "延续(空)": "r-continue",
-                   "衰竭警告": "r-warn", "反转确认": "r-reverse", "垃圾时间": "r-idle"}[reading]
+                   "衰竭警告": "r-warn", "冲突:反转确认+衰竭警告": "r-warn",
+                   "反转确认": "r-reverse", "垃圾时间": "r-idle"}[reading]
     chg_cls = "chg-up" if (chg is not None and chg >= 0) else "chg-down"
     chg_txt = ("%+.2f%%" % (chg * 100)) if chg is not None else "--"
     oi_txt = ("%s亿张" % fmt_num(oi / 1e8, 2)) if oi else "--"

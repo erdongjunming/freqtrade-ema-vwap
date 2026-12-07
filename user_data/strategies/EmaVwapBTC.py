@@ -146,10 +146,12 @@ class EmaVwapBTC(IStrategy):
         dataframe["l_tradeable"] = l_tradeable
         dataframe["s_tradeable"] = s_tradeable
 
-        # Propagate armed state forward (up to ARM_BARS)
+        # Arm only the next ARM_BARS candles; consume a setup on its first signal.
         n = len(dataframe)
         ema_v = dataframe["ema9"].values
         vwap_v = dataframe["vwap"].values
+        close_v = dataframe["close"].values
+        adx_v = dataframe["adx"].values
         l_tr_v = l_tradeable.values
         s_tr_v = s_tradeable.values
         l_tg_v = l_trigger
@@ -161,6 +163,8 @@ class EmaVwapBTC(IStrategy):
 
         armed_l = np.zeros(n, dtype=bool)
         armed_s = np.zeros(n, dtype=bool)
+        consumed_l = np.zeros(n, dtype=bool)
+        consumed_s = np.zeros(n, dtype=bool)
         arm_l_trig = np.full(n, np.nan)
         arm_s_trig = np.full(n, np.nan)
         arm_l_stop = np.full(n, np.nan)
@@ -169,23 +173,27 @@ class EmaVwapBTC(IStrategy):
         arm_s_tgt = np.full(n, np.nan)
 
         for i in range(n):
-            for off in range(0, ARM_BARS + 1):
+            for off in range(1, ARM_BARS + 1):
                 ci = i - off
                 if ci < 0:
                     break
-                if l_tr_v[ci] and not armed_l[i]:
+                if l_tr_v[ci] and not consumed_l[ci]:
                     if all(ema_v[j] > vwap_v[j] for j in range(ci + 1, i + 1)):
                         armed_l[i] = True
                         arm_l_trig[i] = l_tg_v[ci]
                         arm_l_stop[i] = l_sp_v[ci]
                         arm_l_tgt[i] = l_tp_v[ci]
+                        if close_v[i] > l_tg_v[ci] and adx_v[i] >= ADX_MIN:
+                            consumed_l[ci] = True
                         break
-                if s_tr_v[ci] and not armed_s[i]:
+                if s_tr_v[ci] and not consumed_s[ci]:
                     if all(ema_v[j] < vwap_v[j] for j in range(ci + 1, i + 1)):
                         armed_s[i] = True
                         arm_s_trig[i] = s_tg_v[ci]
                         arm_s_stop[i] = s_sp_v[ci]
                         arm_s_tgt[i] = s_tp_v[ci]
+                        if close_v[i] < s_tg_v[ci] and adx_v[i] >= ADX_MIN:
+                            consumed_s[ci] = True
                         break
 
         dataframe["armed_l"] = armed_l
@@ -210,13 +218,13 @@ class EmaVwapBTC(IStrategy):
         long_sig = (
             regime
             & dataframe["armed_l"]
-            & (dataframe["high"] >= dataframe["arm_l_trig"])
+            & (dataframe["close"] > dataframe["arm_l_trig"])
             & (dataframe["arm_l_stop"] < MAX_STOP_PCT)
         )
         short_sig = (
             regime
             & dataframe["armed_s"]
-            & (dataframe["low"] <= dataframe["arm_s_trig"])
+            & (dataframe["close"] < dataframe["arm_s_trig"])
             & (dataframe["arm_s_stop"] < MAX_STOP_PCT)
         )
 

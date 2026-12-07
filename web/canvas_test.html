@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>canvas test</title></head>
+<body style="background:#111;color:#eee;font-family:sans-serif">
+  <h2>如果能看清下面的红绿方块 + 白字,说明 Edge 的 canvas 渲染正常</h2>
+  <canvas id="c" width="400" height="200" style="border:1px solid #555"></canvas>
+  <script>
+    var ctx = document.getElementById('c').getContext('2d');
+    ctx.fillStyle = '#f33'; ctx.fillRect(0, 0, 200, 200);
+    ctx.fillStyle = '#3f3'; ctx.fillRect(200, 0, 200, 200);
+    ctx.fillStyle = '#fff'; ctx.font = '20px sans-serif';
+    ctx.fillText('canvas OK', 10, 30);
+  </script>
+</body>
+</html>

@@ -1,68 +1,56 @@
-# 盘面判读系统改造任务书（Codex 执行）
+# CODEX_TASK：趋势判断逻辑修复与优化
 
-背景：BTC 手动交易辅助系统，三态判读规则引擎，python/JS 两端同口径。本次改造是**结构修复**（量比稳健化 + 冲突显式化），**不是参数优化**。
+外部审查（Codex 独立审计）确认 4 个缺陷 + 1 个多周期优化。全部为修 bug 与口径统一，判据阈值数值一律不动。
 
-## 任务 1：scripts/panorama.py
+## 红线（违反即作废）
+- 不改任何判据阈值：量比 2.5/1.5/0.8、funding 0.05%、EMA 周期 20/50、反转窗口 6 根 15m
+- 不动 scripts/write_analysis.py、web/analysis.js、web/news.js、scripts/news_fetch.py
+- 不动 user_data/panorama_history.jsonl 历史数据
+- 不动新闻/情绪/美股指数/分时图模块
+- 不 commit、不改 CODEX_TASK.md 以外无关文件
 
-### 1a. vol_ratio() 中位数化
-- 现状：`base = sum(k[5] for k in klines[-(n + 2):-2]) / n`（前 n 根均量）
-- 改为：同一切片取**中位数**（`statistics.median`），函数签名、返回值语义不变（量比 = 最近完成 K 线量 / base），n 仍默认 20
+## 任务 1：1h K线窗口 60→300 根统一（EMA 预热 bug）
+- scripts/panorama.py：`fetch_ohlcv(SYM, "1h", limit=60)` → limit=300
+- scripts/panorama_html.py 模板 JS updAll()：`interval=1h&limit=60` → `interval=1h&limit=300`
+- 已知证据：60 根算 EMA50≈45,371 vs 300 根≈46,273（差 901 点）
+- 不变项：h24/l24 仍用 k1h.slice(-24) 计算；vol_ratio 前 20 根中位数逻辑不变
 
-### 1b. judge() 冲突显式化（打分制替代优先级覆盖）
-现状是优先级覆盖式（反转确认 > 衰竭 > 延续 > 垃圾）。改为打分制，规则精确如下：
+## 任务 2：反转判定锚点修复（panorama.py judge() + panorama_html.py judgeRT() 同步改）
+现状 bug：h24/l24 取「最新 24 根 1h 高低」，已包含被检的近 6 根 15m K 线 → 同步数据下「15m 突破 24h 高/低」严格不可能成立。
+修复规格：
+- 对每根被检 15m K 线（近 6 根），其突破锚 = 该 K 线**开盘时间之前**的 24 根 1h K 线的最高价/最低价（h24_before/l24_before）。实现：遍历近 6 根 15m 线，对每根用 k1h 中 t < 该 15m 线开盘 t 的最近 24 根取 max(high)/min(low)
+- 判定破高：事件 K 线 high > h24_before 且 close < h24_before → 记「假突破24h高后收回」
+- 判定破低：事件 K 线 low < l24_before 且 close > l24_before → 记「假突破24h低后收回」
+- 放量：改用该事件 K 线**自身量比**（自身量 / 其前 20 根 15m 成交量中位数 > 1.5）
+- 破高/破低分开记录；理由文本不变（「假突破24h高后收回」「假突破24h低后收回」）
+- python judge() 需要 k1h 数据：main() 已拉 k1h，把 k1h 传入 d 字典（新增键 "k1h"），judge 内部读取
+- JS judgeRT() 同样修改：updAll 已有 k1h（300 根），d 传入增加 k1h
 
-- `FB` = 近 6 根 15m 存在假突破（突破 24h 高/低后收盘收回）
-- `FBV` = FB 且 vr15 > 1.5
-- `EXH` = 任一衰竭类信号成立（1h 量比 > 2.5 / 缩量逼高 / |funding| > 0.05% / FB 未放量）
-- 读数映射：
-  - FBV 且 EXH → reading = `"冲突:反转确认+衰竭警告"`，reasons 两方理由全部列出
-  - FBV 且非 EXH → `"反转确认"`
-  - 非 FBV 且 EXH → `"衰竭警告"`
-  - 非 FBV 且非 EXH 且 1h 多头排列 → `"延续(多)"`
-  - 非 FBV 且非 EXH 且 1h 空头排列 → `"延续(空)"`
-  - 其余 → `"垃圾时间"`
-- 约束：
-  - `judge()` 返回 `(reading, reasons)` 结构不变
-  - `"冲突:"` 前缀是唯一新语法；冲突态操作含义 = 不出手（在代码注释说明）
-  - **判据数值一律不动**（2.5 / 1.5 / 0.8 / 0.995 / 0.0005 / 6 根 / 20 根窗口）——本次不是参数优化
-  - panorama.py 的输出格式（快照文本字段顺序）不变，哨兵依赖它
+## 任务 3：OI 口径 5m 数据 + 时间戳去重
+- scripts/panorama.py fetch_oi()：contract_stats `interval=1h&limit=2` → `interval=5m&limit=2`（取最后一根）
+- 快照 jsonl 新增字段 `oi_ts`（该 OI 数据点的时间戳，来自 API 返回）
+- oi_chg_vs_history()：比较上一条 jsonl 的 oi 和 oi_ts；若 oi_ts 相同 → 返回特殊标记（如 "stale"），调用方显示「未更新」而非环比%
+- 输出文本快照 OI 行格式保持 `OI x.xx亿张` + 环比或「未更新」，附加 `(5m)` 说明采样粒度
+- 保持 append 模式，绝不改写历史 jsonl 行
 
-## 任务 2：scripts/panorama_html.py（JS 端同口径）
+## 任务 4：EmaVwapBTC 交叉逻辑修复（user_data/strategies/EmaVwapBTC.py）
+现状 bug：交叉当根即进候选；多头突破用「当根最高价 >= 当根最高价」恒真判断。
+修复规格：
+- 交叉**收盘后**才登记候选（候选状态从下一根起生效）
+- 多头突破：候选生效后，仅随后 3 根内某根收盘价 > 交叉 K 线最高价 → 触发；空头对称：收盘价 < 交叉 K 线最低价
+- 一次触发后候选结束；3 根窗口过期则候选作废
+- UTC 0 点 VWAP 重置交叉保持原有行为不改语义
+- 该策略不在运行中，无运行时风险；改动后不跑回测（回测另行安排）
 
-### 2a. vrOf() 中位数化
-现状 JS 端累加求均。改为同切片中位数（自行实现：升序后取中间值，偶数长度取两中值平均）。
+## 任务 5：4h 背景接入三态判读（多周期优化）
+- scripts/panorama.py：新增拉 4h K线（fetch_ohlcv limit=120），算 4h EMA20/EMA50 排列 → 背景标记：4h多（C>E20>E50）/4h空（C<E20<E50）/4h纠缠；快照文本新增一行「背景: 4h xx」
+- jsonl 快照新增字段 bg4h
+- scripts/panorama_html.py JS：updAll 增加拉 `interval=4h&limit=120`，判读理由区显示「4h: xx」（追加到 r-reasons 文本或独立显示），读数本身仍由 1h+15m 决定（背景不改读数）
+- 页面指标卡区可加一张「4h 背景」卡（可选，若加则 id=c-bg4h）
 
-### 2b. judgeRT() 同款打分 + 冲突逻辑
-与任务 1b 完全同口径。`READING_CLS` 增加 `"冲突:反转确认+衰竭警告"` 映射到 `r-warn`（橙色样式）。冲突态在 reasons 文案末尾追加「（冲突，默认不出手）」。
-
-## 任务 3：新建 scripts/signal_compare.py
-
-目的：用历史 1h 数据做 sanity check（**只统计，不调参，不优化**）。
-
-数据（先打印列名确认再解析）：
-- `user_data/data/gate/futures/BTC_USDT_USDT-1h-futures.feather`（K线+成交量）
-- `user_data/data/gate/futures/BTC_USDT_USDT-1h-funding_rate.feather`
-- `user_data/data/gate/futures/BTC_USDT_USDT-1h-mark.feather`
-
-输出统计报告（print 即可）：
-1. **量比口径对比**：前 20 根均量 vs 前 20 根中位数，两种口径下「量比 > 2.5」的触发次数、触发时段（UTC 小时）分布
-2. **三态信号触发次数**：按任务 1b 新逻辑在历史 1h 数据上统计各读数次数（FB/FBV 需 15m 数据，记 0 并注明「无 15m 数据未计入」）
-3. **条件收益 sanity check**：每种信号触发后 4h/8h 的 close 变化均值/中位数
-4. 报告末尾注明样本起止日期
-
-约束：只统计现状与新逻辑，**不做任何阈值搜索**；缺依赖（如 pyarrow）就在报告中说明，**不要 pip install**。
-
-## 验证（每个任务完成后）
-
-```
-.venv/Scripts/python.exe scripts/panorama.py          # 跑通且输出正常快照
-.venv/Scripts/python.exe scripts/panorama_html.py     # 跑通生成 web/panorama.html
-.venv/Scripts/python.exe scripts/signal_compare.py    # 跑通输出报告
-```
-
-## 红线
-
-- 不动 scripts/write_analysis.py、scripts/moa_review.py、run_panorama.bat、web/ 下的 js 和 html
-- 不改判据数值
-- 不改 panorama.py 快照输出的字段结构
-- 完成后 git commit 改动的三个文件（panorama.py / panorama_html.py / signal_compare.py），commit message 简洁中文
+## 自验（Codex 必须实跑并贴输出）
+1. `.venv/Scripts/python.exe scripts/panorama.py` 实跑成功，输出含「背景: 4h」
+2. `.venv/Scripts/python.exe scripts/panorama_html.py --fast` 生成成功
+3. `.venv/Scripts/python.exe scripts/signal_compare.py` 运行不报错（若 import 接口变化需兼容）
+4. grep 验证判据阈值未变：`grep -n "2.5\|1.5\|0.8\|0.05" scripts/panorama.py | head`
+5. 完成后报告：每个任务的改法一句话 + 实跑输出摘要 + 遗留风险

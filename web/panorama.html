@@ -20,6 +20,7 @@
   .r-reverse { background: rgba(248,81,73,0.16); color: #f85149; border: 1px solid rgba(248,81,73,0.5); }
   .r-idle { background: rgba(139,148,158,0.14); color: #8b949e; border: 1px solid rgba(139,148,158,0.4); }
   .reasons { color: #8b949e; font-size: 13px; margin: 2px 0 14px; }
+  .obs { color: #8b949e; font-size: 12px; margin: 0 0 12px; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; }
   .card .label { color: #8b949e; font-size: 12px; margin-bottom: 4px; }
@@ -56,36 +57,37 @@
 </style>
 </head>
 <body>
-  <div class="top"><span>BTC/USDT 永续 · Gate 数据源 · <span class="live">LIVE</span></span><span>更新 <span id="p-ts">2026-12-07 15:27</span></span></div>
+  <div class="top"><span>BTC/USDT 永续 · Gate 数据源 · <span class="live">LIVE</span></span><span>更新 <span id="p-ts">2026-12-15 02:27</span></span></div>
   <div class="price-block">
-    <div class="price" id="p-price">--</div>
-    <div class="chg-down" id="p-chg">24h --</div>
+    <div class="price" id="p-price">46,628</div>
+    <div class="chg-down" id="p-chg">24h -2.79%</div>
   </div>
-  <div class="reading r-idle" id="r-reading">启动中</div>
-  <div class="reasons" id="r-reasons">判定: 页面实时层启动中,数据 3 秒内填充</div>
+  <div class="reading r-warn" id="r-reading">衰竭警告</div>
+  <div class="reasons" id="r-reasons">判定: 假突破24h低后收回; 收回未放量,警惕反手; 4h: 空</div>
+  <div class="obs" id="oiPxObs" data-role="observation">观察: OI×价格四态(非开仓依据) | 5m 减仓上涨(OI-0.12%/价+0.18%) | 前25m 增仓下跌(OI+0.72%/价-0.16%) | 前90m 增仓下跌(OI+1.15%/价-0.88%)</div>
   <div class="indices">
     <div class="idx" id="idx-NDX"><div class="l">纳指100 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
     <div class="idx" id="idx-INX"><div class="l">标普500 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
     <div class="idx" id="idx-DJI"><div class="l">道指 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
   </div>
   <div class="agent-box">
-    <div class="a-head">Agent 分析 <span class="a-src" id="a-src">--</span></div>
-    <div class="reading r-idle" id="a-reading">等待分析</div>
+    <div class="a-head">AI 盘面分析 <span class="a-src" id="a-src">--</span></div>
+    <div class="reading r-idle" id="a-reading">正在同步行情…</div>
     <div class="a-line" id="a-reasons">--</div>
     <div class="a-line a-advice" id="a-advice">--</div>
   </div>
   <div class="cards">
-    <div class="card vol"><div class="label">量比 1h(成交量核心)</div><div class="value " id="c-vr1h">--</div></div>
-    <div class="card vol"><div class="label">量比 15m</div><div class="value " id="c-vr15">--</div></div>
-    <div class="card"><div class="label">资金费率</div><div class="value" id="c-fund">--</div></div>
-    <div class="card"><div class="label">持仓 OI</div><div class="value" id="c-oi">-- (5m)</div></div>
-    <div class="card"><div class="label">24h 高</div><div class="value" id="c-h24">--</div></div>
-    <div class="card"><div class="label">24h 低</div><div class="value" id="c-l24">--</div></div>
-    <div class="card"><div class="label">1h EMA20</div><div class="value" id="c-e20">--</div></div>
-    <div class="card"><div class="label">1h EMA50</div><div class="value" id="c-e50">--</div></div>
-    <div class="card"><div class="label">恐惧贪婪指数</div><div class="value" id="c-fng">--</div><div class="fng-bar"><div class="fng-fill" id="fng-fill"></div></div><div class="fng-sub" id="fng-sub">--</div></div>
+    <div class="card vol"><div class="label">量比 1h(成交量核心)</div><div class="value " id="c-vr1h">x1.37</div></div>
+    <div class="card vol"><div class="label">量比 15m</div><div class="value " id="c-vr15">x1.15</div></div>
+    <div class="card"><div class="label">资金费率</div><div class="value" id="c-fund">+0.0082%</div></div>
+    <div class="card"><div class="label">持仓 OI</div><div class="value" id="c-oi">6.90亿张 (-0.23%) (5m)</div></div>
+    <div class="card"><div class="label">24h 高</div><div class="value" id="c-h24">48,042</div></div>
+    <div class="card"><div class="label">24h 低</div><div class="value" id="c-l24">46,444</div></div>
+    <div class="card"><div class="label">1h EMA20</div><div class="value" id="c-e20">47,054</div></div>
+    <div class="card"><div class="label">1h EMA50</div><div class="value" id="c-e50">47,362</div></div>
+    <div class="card"><div class="label">恐惧贪婪指数·只测热度不测方向·不作方向依据</div><div class="value" id="c-fng">--</div><div class="fng-bar"><div class="fng-fill" id="fng-fill"></div></div><div class="fng-sub" id="fng-sub">--</div></div>
   </div>
-  <div class="section-title">分时走势 · 当日 1m · 黄=价格线 蓝=均价线(VWAP) · 底部=成交量柱(绿涨红跌) · 基准=当日0点开盘</div>
+  <div class="section-title">分时走势 · 当日 1m · 黄=价格线 蓝=均价线(VWAP) · 底部=成交量柱(绿涨红跌) · 基准=北京时间当日0点<span id="intra-ts" style="float:right;font-weight:400"></span></div>
   <div id="intraday"></div>
   <div class="section-title">15m K线 · 黄=EMA20 蓝=EMA50 · 底部为成交量柱(绿涨红跌)</div>
   <div id="chart"></div>
@@ -100,12 +102,12 @@
       <div class="n-list" id="n-stocks">--</div>
     </div>
   </div>
-  <div class="foot">价格+分时 3s 刷新 / 15m K线与指标 60s 刷新 / 美股指数+新闻 60s 刷新 · 实时读数与 Hermes 判读并行,不一致以巡盘日志为准 · 数据: Gate + 腾讯行情,浏览器直连</div>
+  <div class="foot">价格+分时 3s 刷新 / 15m K线与指标 60s 刷新 / 美股指数+新闻 60s 刷新 · 打开或刷新页面时更新 AI 分析（优先 Codex，备用 Hermes）· 与实时读数不一致时以巡盘日志为准 · 数据: Gate + 腾讯行情,浏览器直连</div>
 <script src="lightweight-charts.standalone.production.js"></script>
-<script>window.AGENT_ANALYSIS = {"ts": "15:01", "reading": "延续(多)", "reasons": "贴顶高位横盘,1h/15m多头排列,1h量比x1.62无高潮量,funding-0.008%,OI微增", "advice": "不出手,回踩47,626-47,650企稳才考虑条件单", "source": "巡盘"};</script>
-<script>window.BTC_NEWS = {"updated": "2026-12-07T15:25:24.860039+08:00", "crypto": [{"title": "BN254 explained: What Ethereum’s warning means for crypto", "link": "https://cointelegraph.com/news/bn254-explained-what-ethereums-warning-means-for-crypto?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-07 14:00"}, {"title": "NSA mulls restrictions on AI-powered cryptography research: Reuters", "link": "https://cointelegraph.com/news/nsa-mulls-restrictions-on-ai-powered-cryptography-research-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-07 08:57"}, {"title": "Cryptography behind Tornado Cash can ‘no longer be trusted,’ EF says", "link": "https://cointelegraph.com/news/cryptography-behind-tornado-cash-can-no-longer-be-trusted-ef-says?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-07 07:49"}, {"title": "Crypto fights back! Did AI find a secret NSA backdoor? Hodler’s Digest", "link": "https://cointelegraph.com/magazine/crypto-fights-back-did-ai-find-a-secret-nsa-backdoor-hodlers-digest?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-07 07:18"}, {"title": "This a16z-Backed Project Says It Can Shield Bitcoin From Quantum Attacks Today—With a Laptop", "link": "https://decrypt.co/384650/a16z-espresso-shield-bitcoin-quantum-attacks", "time": "12-07 00:01"}, {"title": "Tornado Cash Users Told to 'Calmly' Withdraw Funds as Ethereum Foundation Flags BN254 Flaw", "link": "https://decrypt.co/384656/tornado-cash-users-told-to-calmly-withdraw-as-ethereum-foundation-flags-bn254-flaw", "time": "12-06 23:18"}, {"title": "Here’s what happened in crypto today", "link": "https://cointelegraph.com/news/what-happened-in-crypto-today?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-06 22:20"}, {"title": "Payward wins conditional OCC approval for US national trust bank", "link": "https://cointelegraph.com/news/payward-wins-conditional-occ-approval-for-us-national-trust-bank?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-06 22:08"}, {"title": "What Is Amazon Ergo? The Open-Weights AI Model Built for Coding", "link": "https://decrypt.co/resources/what-is-amazon-ergo-the-open-weights-ai-model-built-for-coding", "time": "12-06 22:01"}, {"title": "France’s DeFi liability proposal could leave platforms paying", "link": "https://cointelegraph.com/opinion/frances-defi-liability-proposal-could-leave-platforms-paying?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-06 22:00"}, {"title": "AI-Found Cryptography Weaknesses Not an 'Immediate Threat,' Say Anthropic and OpenAI", "link": "https://decrypt.co/384652/ai-found-cryptography-weaknesses-not-an-immediate-threat-say-anthropic-and-openai", "time": "12-06 19:37"}, {"title": "Meta has cut 1.5M teen accounts following Australia social media ban: Reuters", "link": "https://cointelegraph.com/news/meta-has-cut-15m-teen-accounts-following-australia-social-media-ban-reuters?utm_source=rss_feed&utm_medium=rss&utm_campaign=rss_partner_inbound", "time": "12-06 18:40"}], "stocks": [{"title": "Trump asks Supreme Court to pause TikTok ban", "link": "https://www.marketwatch.com/story/trump-asks-supreme-court-to-pause-tiktok-ban-2b724ae6?mod=mw_rss_marketpulse", "time": "12-28 08:32"}, {"title": "Amazon says it had best-ever Thanksgiving Holiday week with record sales and number of items sold", "link": "https://www.marketwatch.com/story/amazon-says-it-had-best-ever-thanksgiving-holiday-week-with-record-sales-and-number-of-items-sold-786e0143?mod=mw_rss_marketpulse", "time": "12-03 22:05"}, {"title": "U.S. stock futures and bond yields drop on reports Putin has updated nuclear doctrine", "link": "https://www.marketwatch.com/story/u-s-stock-futures-and-bond-yields-drop-on-reports-putin-has-updated-nuclear-doctrine-4b9792c4?mod=mw_rss_marketpulse", "time": "11-19 16:55"}, {"title": "Jobless claims fall to lowest level since mid-May", "link": "https://www.marketwatch.com/story/jobless-claims-fall-to-lowest-level-since-mid-may-bda58e3b?mod=mw_rss_marketpulse", "time": "07-03 20:36"}, {"title": "Jobless claims stay low in latest week", "link": "https://www.marketwatch.com/story/jobless-claims-stay-low-in-latest-week-27b4b50b?mod=mw_rss_marketpulse", "time": "02-13 21:33"}, {"title": "Consumer credit growth soars in December", "link": "https://www.marketwatch.com/story/consumer-credit-growth-soars-in-december-d405d18e?mod=mw_rss_marketpulse", "time": "02-08 04:26"}, {"title": "U.S. productivity slows down in fourth quarter while unit labor costs accelerate", "link": "https://www.marketwatch.com/story/u-s-productivity-slows-down-in-fourth-quarter-while-unit-labor-costs-accelerate-3c2b9092?mod=mw_rss_marketpulse", "time": "02-06 21:34"}, {"title": "Beyond to buy rights to Buy Buy Baby brand and reunite it with Bed Bath & Beyond", "link": "https://www.marketwatch.com/story/beyond-to-buy-rights-to-buy-buy-baby-brand-and-reunite-it-with-bed-bath-beyond-4383c6be?mod=mw_rss_marketpulse", "time": "02-03 21:46"}]};</script>
+<script>window.AGENT_ANALYSIS = {"ts": "14:37", "reading": "延续(空)", "reasons": "12月14日，Gate BTC_USDT 永续报 47,508.5。最近收盘的 1 小时和 4 小时 K 线均收在 EMA20、EMA50 下方，且 EMA20 低于 EMA50。15 分钟量比仅 0.47，反弹缺少成交量支持。14:25 至 14:30 持仓量微增 0.01%。", "advice": "先观察。若 1 小时放量收在 47,665–47,701 均线区上方，需重新评估偏空判断。下方关注 24 小时低点 47,105，留意跌破后能否收回。", "source": "Codex"};</script>
+<script>window.BTC_NEWS = {"updated": "2026-12-12T14:18:51.358576+08:00", "crypto": [], "stocks": []};</script>
 <script>
-const DATA = {"klines15": []};
+const DATA = {"klines15": [[1797003000000, 46179.4, 46550.0, 46161.7, 46319.3, 19182687.0], [1797003900000, 46319.4, 46991.2, 46315.1, 46679.6, 26856564.0], [1797004800000, 46679.6, 46776.1, 46537.5, 46565.3, 14812173.0], [1797005700000, 46565.4, 46940.1, 46560.2, 46670.9, 8375060.0], [1797006600000, 46669.2, 46770.5, 46571.4, 46589.1, 9258557.0], [1797007500000, 46589.1, 46770.0, 46406.4, 46719.7, 10837418.0], [1797008400000, 46717.7, 47044.3, 46679.7, 46820.1, 11501055.0], [1797009300000, 46820.1, 46865.5, 46664.1, 46683.1, 6486396.0], [1797010200000, 46683.1, 46918.9, 46678.2, 46910.1, 5060970.0], [1797011100000, 46910.1, 47040.0, 46863.9, 46965.4, 5342932.0], [1797012000000, 46967.2, 47030.0, 46837.8, 46880.0, 5868464.0], [1797012900000, 46880.0, 46953.0, 46710.8, 46814.9, 6293940.0], [1797013800000, 46814.8, 46872.9, 46742.4, 46814.2, 4416773.0], [1797014700000, 46812.3, 46824.9, 46733.3, 46790.0, 2694399.0], [1797015600000, 46791.3, 46882.3, 46775.8, 46830.0, 3847536.0], [1797016500000, 46829.8, 46838.2, 46570.1, 46699.8, 6396849.0], [1797017400000, 46699.8, 46740.7, 46613.4, 46672.0, 3214395.0], [1797018300000, 46671.9, 46746.2, 46540.4, 46628.2, 3286583.0], [1797019200000, 46628.2, 46665.9, 46493.0, 46493.1, 2469482.0], [1797020100000, 46493.1, 46537.1, 46436.5, 46497.7, 4252836.0], [1797021000000, 46497.7, 46620.0, 46475.1, 46566.8, 2170547.0], [1797021900000, 46566.8, 46617.7, 46481.2, 46496.9, 2142933.0], [1797022800000, 46496.1, 46796.0, 46380.6, 46724.8, 4790471.0], [1797023700000, 46724.7, 46757.2, 46636.1, 46673.5, 2231536.0], [1797024600000, 46673.5, 46773.7, 46630.0, 46650.5, 2423919.0], [1797025500000, 46650.4, 46776.9, 46645.3, 46717.7, 1387790.0], [1797026400000, 46717.9, 46720.5, 46550.9, 46600.3, 2508840.0], [1797027300000, 46600.2, 46841.0, 46586.7, 46785.5, 2185813.0], [1797028200000, 46785.5, 46827.6, 46704.9, 46791.6, 2587962.0], [1797029100000, 46791.6, 46923.0, 46755.5, 46760.6, 2404190.0], [1797030000000, 46760.7, 46890.8, 46712.6, 46864.0, 3518085.0], [1797030900000, 46864.0, 46912.6, 46817.7, 46861.3, 3646891.0], [1797031800000, 46861.4, 46949.5, 46844.2, 46915.8, 1957559.0], [1797032700000, 46915.8, 46981.4, 46890.8, 46941.0, 3081949.0], [1797033600000, 46941.1, 47338.2, 46911.5, 47127.0, 26873464.0], [1797034500000, 47128.0, 47301.7, 47092.5, 47244.4, 4128965.0], [1797035400000, 47244.5, 47284.4, 47181.1, 47197.0, 3110874.0], [1797036300000, 47197.0, 47223.3, 47141.6, 47163.1, 3304290.0], [1797037200000, 47163.1, 47409.0, 47127.7, 47202.3, 6656869.0], [1797038100000, 47202.1, 47593.4, 47172.8, 47439.8, 6658655.0], [1797039000000, 47439.8, 47632.4, 47322.7, 47392.3, 7842870.0], [1797039900000, 47392.2, 47462.6, 47302.6, 47462.4, 3775084.0], [1797040800000, 47459.7, 47593.4, 47404.0, 47428.0, 4024761.0], [1797041700000, 47428.0, 47442.2, 47340.3, 47403.6, 2143316.0], [1797042600000, 47403.6, 47485.4, 47338.6, 47470.9, 2180195.0], [1797043500000, 47470.9, 47497.0, 47352.7, 47389.1, 4068995.0], [1797044400000, 47388.5, 47462.1, 47375.9, 47427.1, 2198833.0], [1797045300000, 47427.0, 47444.9, 47370.8, 47412.1, 1813182.0], [1797046200000, 47412.1, 47540.5, 47404.8, 47501.1, 3363096.0], [1797047100000, 47501.2, 47549.6, 47420.0, 47451.5, 2171860.0], [1797048000000, 47454.8, 47573.3, 47429.1, 47494.8, 3000182.0], [1797048900000, 47495.6, 47561.1, 47440.3, 47546.8, 2329188.0], [1797049800000, 47546.8, 47605.2, 47506.5, 47532.3, 2837791.0], [1797050700000, 47532.4, 47738.5, 47532.4, 47562.4, 9261999.0], [1797051600000, 47562.4, 47659.4, 47520.0, 47609.5, 2876625.0], [1797052500000, 47609.4, 47609.4, 47454.9, 47576.0, 4930523.0], [1797053400000, 47576.0, 47599.9, 47467.8, 47543.8, 3191402.0], [1797054300000, 47542.6, 47579.0, 47430.0, 47460.9, 2537882.0], [1797055200000, 47461.0, 47514.3, 47432.7, 47480.0, 2652065.0], [1797056100000, 47480.0, 47615.3, 47475.6, 47584.4, 2246330.0], [1797057000000, 47584.5, 47606.7, 47511.8, 47534.9, 1435661.0], [1797057900000, 47534.9, 47609.8, 47494.5, 47563.4, 9529507.0], [1797058800000, 47563.3, 47627.7, 47530.2, 47602.1, 3412559.0], [1797059700000, 47602.1, 47772.7, 47566.1, 47601.9, 5214213.0], [1797060600000, 47601.9, 47621.1, 47447.2, 47557.8, 5480272.0], [1797061500000, 47557.8, 47561.4, 47446.3, 47466.6, 4206686.0], [1797062400000, 47466.6, 47515.0, 47388.0, 47404.8, 4599005.0], [1797063300000, 47404.9, 47532.9, 47353.8, 47491.4, 3309551.0], [1797064200000, 47491.9, 47491.9, 47416.4, 47471.2, 2110166.0], [1797065100000, 47471.2, 47551.9, 47452.4, 47542.6, 2700531.0], [1797066000000, 47542.5, 47839.0, 47521.6, 47691.9, 7091629.0], [1797066900000, 47691.9, 47711.9, 47523.0, 47628.2, 6734251.0], [1797067800000, 47628.1, 47714.0, 47600.0, 47608.9, 3078637.0], [1797068700000, 47609.0, 47637.8, 47572.9, 47623.5, 1934948.0], [1797069600000, 47623.4, 47715.0, 47596.9, 47630.8, 3886947.0], [1797070500000, 47630.8, 47735.8, 47614.4, 47671.0, 3149424.0], [1797071400000, 47671.0, 47721.2, 47612.5, 47614.7, 2927355.0], [1797072300000, 47614.8, 47700.1, 47585.8, 47696.0, 3196070.0], [1797073200000, 47696.0, 47776.6, 47629.5, 47753.3, 3499117.0], [1797074100000, 47753.3, 47775.3, 47646.7, 47707.3, 8304435.0], [1797075000000, 47707.3, 47750.0, 47663.1, 47665.7, 5159839.0], [1797075900000, 47665.7, 47712.2, 47650.0, 47652.7, 2567081.0], [1797076800000, 47652.8, 47686.0, 47611.4, 47677.9, 1846638.0], [1797077700000, 47677.9, 47709.8, 47613.7, 47680.0, 2031178.0], [1797078600000, 47680.0, 47735.0, 47536.5, 47618.2, 5722412.0], [1797079500000, 47618.3, 47788.8, 47595.0, 47730.7, 3906668.0], [1797080400000, 47730.7, 47765.3, 47681.8, 47705.2, 3217883.0], [1797081300000, 47705.2, 47868.7, 47675.8, 47853.6, 6746313.0], [1797082200000, 47853.6, 47988.0, 47750.0, 47844.9, 10122022.0], [1797083100000, 47845.0, 47861.4, 47718.2, 47824.7, 3024702.0], [1797084000000, 47824.6, 47992.6, 47824.6, 47989.9, 7744715.0], [1797084900000, 47989.9, 48199.6, 47930.0, 48121.2, 14795537.0], [1797085800000, 48121.2, 48194.1, 48031.1, 48090.7, 6764966.0], [1797086700000, 48090.6, 48093.0, 47991.1, 47998.8, 6353782.0], [1797087600000, 47998.7, 48164.6, 47957.3, 48098.4, 5379709.0], [1797088500000, 48098.4, 48268.0, 48037.1, 48183.7, 7868575.0], [1797089400000, 48183.7, 48200.0, 48050.0, 48084.4, 3871431.0], [1797090300000, 48084.5, 48129.4, 48068.3, 48081.0, 4059180.0], [1797091200000, 48080.9, 48207.3, 48036.0, 48207.0, 4204029.0], [1797092100000, 48206.9, 48235.0, 48150.0, 48224.5, 3075057.0], [1797093000000, 48224.3, 48224.3, 48051.7, 48088.9, 4270681.0], [1797093900000, 48088.9, 48120.0, 47901.9, 47970.0, 8985374.0], [1797094800000, 47970.1, 47970.8, 47766.4, 47784.8, 8082641.0], [1797095700000, 47784.9, 47904.6, 47784.9, 47868.8, 3437827.0], [1797096600000, 47868.9, 47958.0, 47822.0, 47850.8, 3514055.0], [1797097500000, 47850.8, 47938.9, 47850.8, 47875.2, 3430677.0], [1797098400000, 47875.1, 47911.8, 47765.9, 47801.9, 2896233.0], [1797099300000, 47802.0, 47821.9, 47635.9, 47667.3, 4415244.0], [1797100200000, 47666.3, 47765.7, 47622.3, 47700.0, 2858356.0], [1797101100000, 47700.0, 47760.0, 47642.3, 47651.5, 4786458.0], [1797102000000, 47651.5, 47762.4, 47640.0, 47739.8, 1863171.0], [1797102900000, 47736.0, 47752.4, 47700.0, 47737.1, 1623449.0], [1797103800000, 47737.1, 47778.8, 47664.2, 47759.9, 2943574.0], [1797104700000, 47759.9, 47811.0, 47734.1, 47763.6, 1182806.0], [1797105600000, 47763.5, 47806.1, 47729.2, 47763.5, 1434963.0], [1797106500000, 47763.5, 47848.8, 47755.6, 47786.6, 1349713.0], [1797107400000, 47784.6, 47816.5, 47693.6, 47757.8, 1939107.0], [1797108300000, 47757.7, 47844.0, 47748.9, 47796.9, 3591039.0], [1797109200000, 47797.0, 47879.6, 47797.0, 47831.5, 1721204.0], [1797110100000, 47831.6, 47915.9, 47813.5, 47913.7, 1086349.0], [1797111000000, 47913.6, 48076.7, 47860.0, 48056.7, 5091196.0], [1797111900000, 48056.6, 48063.9, 47972.4, 47988.3, 2382696.0], [1797112800000, 47988.3, 48022.4, 47950.0, 47972.8, 1603233.0], [1797113700000, 47972.9, 48145.1, 47967.3, 48106.9, 2660416.0], [1797114600000, 48106.9, 48143.0, 48033.1, 48053.8, 2731517.0], [1797115500000, 48053.8, 48109.9, 48003.7, 48021.1, 1025742.0], [1797116400000, 48020.8, 48027.5, 47431.2, 47475.1, 9028992.0], [1797117300000, 47482.4, 47580.6, 47380.9, 47525.6, 8374967.0], [1797118200000, 47525.6, 47597.0, 47485.1, 47507.8, 2747280.0], [1797119100000, 47508.3, 47657.5, 47501.2, 47601.0, 4122083.0], [1797120000000, 47602.0, 47663.7, 47583.8, 47635.0, 2403313.0], [1797120900000, 47635.0, 47827.9, 47627.2, 47704.6, 5340339.0], [1797121800000, 47704.6, 47760.3, 47655.1, 47716.0, 1970941.0], [1797122700000, 47715.9, 47746.6, 47680.1, 47713.7, 1082032.0], [1797123600000, 47715.2, 47768.0, 47676.4, 47763.4, 1565133.0], [1797124500000, 47763.4, 47800.0, 47718.0, 47799.9, 1270955.0], [1797125400000, 47800.0, 47842.3, 47765.0, 47794.4, 3868658.0], [1797126300000, 47797.8, 47928.0, 47772.4, 47866.9, 1941202.0], [1797127200000, 47863.5, 47914.9, 47813.4, 47877.0, 2632341.0], [1797128100000, 47875.5, 47942.9, 47850.0, 47895.7, 2656947.0], [1797129000000, 47897.3, 47936.4, 47862.1, 47920.1, 2086105.0], [1797129900000, 47920.1, 47946.8, 47887.0, 47926.0, 1266704.0], [1797130800000, 47926.0, 48065.2, 47926.0, 48012.3, 3381300.0], [1797131700000, 48012.3, 48012.4, 47924.7, 47980.9, 3200618.0], [1797132600000, 47981.0, 48120.0, 47981.0, 48013.4, 3946221.0], [1797133500000, 48014.7, 48043.0, 47906.9, 47947.7, 18026099.0], [1797134400000, 47947.6, 47962.1, 47886.9, 47915.9, 6739895.0], [1797135300000, 47916.0, 47990.3, 47885.0, 47939.0, 2623009.0], [1797136200000, 47939.0, 48016.8, 47932.5, 47990.6, 2669777.0], [1797137100000, 47990.7, 48127.6, 47981.9, 48074.4, 5892394.0], [1797138000000, 48076.2, 48726.8, 48076.2, 48408.9, 23253709.0], [1797138900000, 48408.9, 48471.5, 48355.0, 48405.8, 6393014.0], [1797139800000, 48405.8, 48492.4, 48398.0, 48477.7, 4315772.0], [1797140700000, 48477.8, 48520.0, 48393.2, 48415.9, 3944189.0], [1797141600000, 48411.1, 48503.4, 48361.1, 48499.9, 3852981.0], [1797142500000, 48500.0, 48642.9, 48482.8, 48550.0, 4868713.0], [1797143400000, 48550.2, 48579.0, 48463.8, 48487.2, 6381931.0], [1797144300000, 48486.1, 48507.8, 48319.0, 48338.9, 4571016.0], [1797145200000, 48339.0, 48444.9, 48234.5, 48439.9, 5613851.0], [1797146100000, 48440.0, 48513.5, 48440.0, 48475.0, 3170868.0], [1797147000000, 48477.4, 48672.9, 48465.0, 48598.0, 4961088.0], [1797147900000, 48598.1, 48655.0, 48568.4, 48628.0, 4921105.0], [1797148800000, 48627.9, 48627.9, 48492.4, 48536.5, 4307389.0], [1797149700000, 48536.4, 48536.5, 48362.0, 48403.6, 4818720.0], [1797150600000, 48403.7, 48454.6, 48370.0, 48418.2, 2893236.0], [1797151500000, 48418.2, 48434.2, 48173.0, 48228.6, 4747940.0], [1797152400000, 48228.6, 48275.3, 48120.0, 48190.1, 6600850.0], [1797153300000, 48190.0, 48300.0, 48137.1, 48280.0, 3282182.0], [1797154200000, 48280.0, 48306.1, 48208.1, 48229.9, 2859684.0], [1797155100000, 48230.0, 48255.0, 48196.1, 48198.1, 2296616.0], [1797156000000, 48198.0, 48198.0, 47852.9, 48034.6, 11542120.0], [1797156900000, 48034.7, 48057.9, 47767.0, 47792.8, 7088802.0], [1797157800000, 47792.9, 47847.7, 47570.0, 47636.0, 14839402.0], [1797158700000, 47635.9, 47730.0, 47608.2, 47665.9, 8049744.0], [1797159600000, 47665.6, 47757.8, 47619.3, 47652.5, 6363779.0], [1797160500000, 47652.4, 47818.6, 47652.4, 47799.9, 4325102.0], [1797161400000, 47800.0, 47875.0, 47506.8, 47653.4, 8097872.0], [1797162300000, 47653.4, 47711.0, 47567.6, 47661.6, 4379764.0], [1797163200000, 47658.7, 47765.9, 47476.3, 47646.5, 7662881.0], [1797164100000, 47646.6, 47706.0, 47611.9, 47656.9, 3256486.0], [1797165000000, 47656.8, 47746.5, 47647.0, 47745.6, 2726922.0], [1797165900000, 47745.6, 47756.9, 47666.2, 47740.3, 2511507.0], [1797166800000, 47740.2, 47824.1, 47680.0, 47727.6, 5592232.0], [1797167700000, 47727.5, 47800.0, 47712.0, 47749.7, 1938666.0], [1797168600000, 47749.7, 48024.9, 47721.4, 47957.3, 19109082.0], [1797169500000, 47957.2, 48074.1, 47779.7, 47862.9, 16514836.0], [1797170400000, 47862.8, 47929.9, 47780.0, 47876.1, 5402650.0], [1797171300000, 47876.2, 47955.0, 47742.6, 47832.1, 3889792.0], [1797172200000, 47832.2, 47943.0, 47760.0, 47892.5, 3783622.0], [1797173100000, 47892.5, 48001.7, 47861.3, 47945.9, 4233427.0], [1797174000000, 47945.9, 48027.4, 47918.1, 47950.8, 5207599.0], [1797174900000, 47950.8, 48040.0, 47784.1, 47846.5, 7695747.0], [1797175800000, 47845.8, 47987.0, 47840.2, 47909.4, 3797930.0], [1797176700000, 47909.4, 47916.7, 47690.0, 47836.8, 4063941.0], [1797177600000, 47836.8, 47896.0, 47710.0, 47866.3, 4859422.0], [1797178500000, 47866.3, 47867.7, 47700.1, 47727.1, 1971461.0], [1797179400000, 47727.2, 47758.5, 47415.0, 47591.0, 9122182.0], [1797180300000, 47591.0, 47659.9, 47534.3, 47644.2, 4927815.0], [1797181200000, 47644.1, 47683.7, 47556.3, 47628.1, 3535963.0], [1797182100000, 47628.1, 47854.5, 47613.3, 47789.8, 6153735.0], [1797183000000, 47789.9, 47917.9, 47776.5, 47877.3, 4690988.0], [1797183900000, 47877.4, 47989.0, 47867.3, 47979.1, 4009908.0], [1797184800000, 47979.9, 47989.0, 47840.1, 47943.7, 5240462.0], [1797185700000, 47943.7, 48142.8, 47910.1, 48038.6, 8763952.0], [1797186600000, 48040.8, 48131.0, 48028.8, 48067.1, 3557594.0], [1797187500000, 48067.1, 48084.9, 47934.1, 47965.8, 3134013.0], [1797188400000, 47965.9, 47994.1, 47919.2, 47931.2, 3346746.0], [1797189300000, 47931.1, 47950.0, 47880.0, 47934.7, 1235440.0], [1797190200000, 47934.7, 47981.0, 47923.7, 47956.9, 1725430.0], [1797191100000, 47956.9, 47981.8, 47898.4, 47950.4, 1676010.0], [1797192000000, 47950.1, 47957.9, 47854.8, 47893.0, 2857851.0], [1797192900000, 47893.0, 48042.3, 47889.0, 47965.8, 3012909.0], [1797193800000, 47965.7, 47997.1, 47923.5, 47943.9, 1898245.0], [1797194700000, 47946.2, 47991.2, 47927.3, 47927.3, 1601577.0], [1797195600000, 47927.2, 47996.7, 47883.3, 47949.1, 2085733.0], [1797196500000, 47949.1, 47977.0, 47900.0, 47936.2, 759259.0], [1797197400000, 47936.1, 47953.0, 47900.0, 47905.5, 907627.0], [1797198300000, 47905.8, 47905.8, 47751.2, 47876.4, 2497436.0], [1797199200000, 47877.1, 47946.5, 47670.1, 47698.4, 2388508.0], [1797200100000, 47698.3, 47720.0, 47579.0, 47720.0, 2767102.0], [1797201000000, 47720.0, 47845.8, 47702.9, 47790.9, 2157379.0], [1797201900000, 47790.8, 47849.9, 47758.0, 47815.5, 993396.0], [1797202800000, 47815.4, 48013.4, 47710.0, 47763.4, 4697356.0], [1797203700000, 47763.4, 47777.0, 47650.1, 47734.8, 4039927.0], [1797204600000, 47734.7, 47767.0, 47628.8, 47667.6, 1454884.0], [1797205500000, 47667.6, 47677.8, 47571.2, 47580.1, 2674229.0], [1797206400000, 47580.0, 47751.9, 47548.4, 47717.4, 4163452.0], [1797207300000, 47717.5, 48010.3, 47717.5, 47869.9, 4670821.0], [1797208200000, 47869.9, 47881.0, 47604.2, 47705.7, 5268526.0], [1797209100000, 47705.3, 47783.9, 47662.5, 47699.9, 1889287.0], [1797210000000, 47699.9, 47750.4, 47456.8, 47518.0, 4315407.0], [1797210900000, 47518.0, 47682.6, 47453.6, 47620.5, 5106742.0], [1797211800000, 47620.6, 47637.9, 47436.5, 47507.7, 3778309.0], [1797212700000, 47507.6, 47537.5, 47131.2, 47139.2, 11814527.0], [1797213600000, 47138.7, 47412.4, 47104.9, 47369.9, 11745877.0], [1797214500000, 47370.0, 47821.6, 47350.0, 47649.6, 12793985.0], [1797215400000, 47649.6, 47875.2, 47649.6, 47812.4, 8077704.0], [1797216300000, 47811.0, 47867.4, 47643.4, 47666.9, 6155218.0], [1797217200000, 47668.1, 47669.9, 47487.0, 47558.8, 5515719.0], [1797218100000, 47558.8, 47592.3, 47255.9, 47307.6, 6613440.0], [1797219000000, 47307.6, 47447.9, 47272.2, 47383.5, 5483900.0], [1797219900000, 47383.4, 47543.9, 47341.5, 47343.1, 3417082.0], [1797220800000, 47341.9, 47415.8, 47290.5, 47302.4, 3852845.0], [1797221700000, 47302.4, 47307.4, 47204.8, 47263.2, 4199796.0], [1797222600000, 47263.2, 47297.6, 47134.0, 47208.4, 6257989.0], [1797223500000, 47208.4, 47358.4, 47190.2, 47280.9, 3382220.0], [1797224400000, 47284.2, 47402.7, 47231.7, 47310.3, 3900956.0], [1797225300000, 47310.3, 47373.5, 47283.2, 47304.8, 3155340.0], [1797226200000, 47304.9, 47361.1, 47228.1, 47354.6, 3125654.0], [1797227100000, 47354.7, 47468.8, 47293.8, 47441.6, 4358116.0], [1797228000000, 47444.4, 47654.9, 47444.4, 47590.1, 9680956.0], [1797228900000, 47590.0, 47605.9, 47430.0, 47466.5, 2469469.0], [1797229800000, 47466.6, 47552.0, 47463.4, 47484.3, 1940975.0], [1797230700000, 47484.8, 47570.0, 47440.7, 47440.7, 2257522.0], [1797231600000, 47440.8, 47585.9, 47358.3, 47512.5, 4388875.0], [1797232500000, 47511.1, 47523.6, 47205.5, 47260.2, 6705537.0], [1797233400000, 47261.6, 47554.4, 47260.0, 47316.4, 9548353.0], [1797234300000, 47321.1, 47388.0, 47270.0, 47318.4, 6985951.0], [1797235200000, 47318.4, 47385.0, 47276.0, 47299.8, 3304687.0], [1797236100000, 47299.7, 47320.0, 47024.5, 47080.9, 6429164.0], [1797237000000, 47080.0, 47132.3, 46833.0, 46955.6, 16210729.0], [1797237900000, 46955.5, 47078.9, 46910.1, 47026.9, 7891263.0], [1797238800000, 47026.6, 47034.5, 46774.2, 46971.8, 8410396.0], [1797239700000, 46971.8, 47075.0, 46877.5, 46920.3, 5711434.0], [1797240600000, 46920.3, 46920.3, 46750.9, 46811.3, 11610728.0], [1797241500000, 46811.2, 46866.4, 46783.5, 46839.1, 4087572.0], [1797242400000, 46840.7, 46946.9, 46814.0, 46892.8, 5685412.0], [1797243300000, 46892.8, 46949.2, 46786.3, 46824.7, 4094378.0], [1797244200000, 46824.8, 46936.9, 46789.1, 46936.9, 2751982.0], [1797245100000, 46937.0, 46957.9, 46825.0, 46867.3, 3695017.0], [1797246000000, 46867.2, 46994.2, 46812.5, 46861.8, 5028513.0], [1797246900000, 46861.7, 46954.4, 46822.5, 46898.0, 2207155.0], [1797247800000, 46899.4, 46926.5, 46652.7, 46805.9, 9105114.0], [1797248700000, 46805.9, 46965.0, 46787.7, 46868.8, 6907178.0], [1797249600000, 46868.8, 46884.5, 46730.1, 46741.0, 5148917.0], [1797250500000, 46741.1, 46866.4, 46732.4, 46861.7, 4006367.0], [1797251400000, 46859.2, 46877.3, 46729.1, 46787.4, 2833307.0], [1797252300000, 46784.6, 46932.0, 46782.8, 46808.8, 4240524.0], [1797253200000, 46806.0, 46845.0, 46631.6, 46743.6, 4993877.0], [1797254100000, 46742.6, 46928.7, 46661.6, 46862.3, 7739881.0], [1797255000000, 46862.3, 46979.4, 46850.1, 46900.1, 6963873.0], [1797255900000, 46900.1, 47111.0, 46862.3, 46862.3, 8390141.0], [1797256800000, 46862.4, 46949.9, 46785.4, 46876.6, 5725647.0], [1797257700000, 46877.8, 46896.9, 46761.0, 46792.4, 4241207.0], [1797258600000, 46791.0, 46997.0, 46690.0, 46733.2, 15216633.0], [1797259500000, 46736.3, 46820.9, 46568.1, 46634.4, 18191356.0], [1797260400000, 46634.4, 47000.0, 46610.5, 46846.0, 13607562.0], [1797261300000, 46846.1, 47275.0, 46818.2, 47143.6, 15051702.0], [1797262200000, 47143.2, 47215.6, 46975.9, 47123.7, 12454353.0], [1797263100000, 47123.7, 47129.8, 46830.4, 46973.4, 8310923.0], [1797264000000, 46976.0, 47190.4, 46937.5, 47135.1, 5830640.0], [1797264900000, 47137.0, 47247.7, 46902.2, 47013.6, 7842278.0], [1797265800000, 47013.7, 47050.0, 46730.1, 46769.3, 9545262.0], [1797266700000, 46766.9, 46884.4, 46480.7, 46826.2, 19641560.0], [1797267600000, 46823.9, 46847.9, 46643.3, 46665.0, 11537164.0], [1797268500000, 46664.9, 46798.0, 46573.9, 46670.4, 8601421.0], [1797269400000, 46670.3, 46877.0, 46617.9, 46786.2, 5982027.0], [1797270300000, 46786.2, 46786.2, 46505.6, 46526.0, 4101061.0], [1797271200000, 46528.7, 46612.3, 46444.0, 46506.2, 9610363.0], [1797272100000, 46510.5, 46670.0, 46450.6, 46629.6, 4137059.0]]};
 const UP = 'rgba(63,185,80,0.45)', DOWN = 'rgba(248,81,73,0.45)';
 const el = (id) => document.getElementById(id);
 const fmtN = (x, d) => (x === null || x === undefined || isNaN(x)) ? '--' : Number(x).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -251,7 +253,11 @@ function paintIntraInc(klines1m) {
 
 // ---- 实时数据层 ----
 const API = 'https://api.gateio.ws';
-const g = (path) => fetch(API + path).then((r) => r.json());
+const g = async (path) => {
+  const r = await fetch(API + path, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('Gate ' + r.status);
+  return r.json();
+};
 
 function updIntra() {
   g('/api/v4/futures/usdt/tickers?contract=BTC_USDT').then((d) => {
@@ -265,11 +271,20 @@ function updIntra() {
     el('c-l24').textContent = fmtN(t.low_24h, 0);
   }).catch(() => {});
   g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=1m&limit=1440').then((d) => {
-    const dayStart = Math.floor(Date.now() / 1000 / 86400) * 86400;
+    // 当日基准 = 北京时间 0 点(UTC 0 点前推 8h),与标题「当日0点开盘」一致
+    const dayStart = Math.floor(Date.now() / 1000 / 86400) * 86400 - 8 * 3600;
     const kl = normK(d.filter((k) => k.t >= dayStart));
     healCount++;
     if (healCount % 100 === 0) { paintIntra(kl); } else { paintIntraInc(kl); }
-  }).catch(() => {});
+    const tsel = el('intra-ts');
+    if (tsel) {
+      tsel.textContent = '同步 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      tsel.style.color = '#3fb950';
+    }
+  }).catch(() => {
+    const tsel = el('intra-ts');
+    if (tsel) { tsel.textContent = '同步失败'; tsel.style.color = '#f85149'; }
+  });
 }
 
 function vrOf(klines) {
@@ -284,9 +299,12 @@ function vrOf(klines) {
 }
 
 function judgeRT(d) {
+  // v3.2 判定输入白名单: price/h24/l24/vr1h/vr15/funding/e20/e50/klines15/k1h(结构定方向);
+  // OI×价格四态只是观察行(非开仓依据), 禁止进入本函数。
   const fb = [];
   const volumeReasons = [];
-  for (let i = Math.max(0, d.klines15.length - 6); i < d.klines15.length; i++) {
+  // v3.1: 只扫近 6 根已完成K线(最后一根盘中未收盘,收盘前不作数)
+  for (let i = Math.max(0, d.klines15.length - 7); i < d.klines15.length - 1; i++) {
     const k = d.klines15[i];
     const before = (d.k1h || []).filter((hour) => hour[0] < k[0]).slice(-24);
     if (before.length < 24) continue;
@@ -307,9 +325,9 @@ function judgeRT(d) {
   const reversalReasons = fb.concat(volumeReasons);
 
   const exhaustionReasons = [];
-  if (d.vr1h !== null && d.vr1h !== undefined && d.vr1h > 2.5) exhaustionReasons.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)');
+  if (d.vr1h !== null && d.vr1h !== undefined && d.vr1h > 2.5) exhaustionReasons.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)·时段相关·勿追(非转势)');
   if (d.h24 && d.price >= d.h24 * 0.995 && d.vr1h !== null && d.vr1h < 0.8) exhaustionReasons.push('缩量逼近24h高(量价背离嫌疑)');
-  if (d.funding !== null && d.funding !== undefined && Math.abs(d.funding) > 0.0005) exhaustionReasons.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)');
+  if (d.funding !== null && d.funding !== undefined && Math.abs(d.funding) > 0.0005) exhaustionReasons.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)·82天0触发·未检验');
   if (fb.length && !fbv) exhaustionReasons.push(...fb, '收回未放量,警惕反手');
 
   if (fbv && exhaustionReasons.length) return ['冲突:反转确认+衰竭警告', reversalReasons.concat(exhaustionReasons, ['（冲突，默认不出手）'])];
@@ -325,17 +343,80 @@ function judgeRT(d) {
 const READING_CLS = { '延续(多)': 'r-continue', '延续(空)': 'r-continue', '衰竭警告': 'r-warn', '冲突:反转确认+衰竭警告': 'r-warn', '反转确认': 'r-reverse', '垃圾时间': 'r-idle', '启动中': 'r-idle' };
 let curOi = null, curOiTs = null;
 
-function updAll() {
+// ---- v3.2 OI×价格 四态观察(只记录·非开仓依据; 不进 judgeRT 判定) ----
+let curK5 = null, lastStats = null;
+function oiPriceObs(stats, k5, nowSec) {
+  const empty = () => ({ label: '缺数', oi_pct: null, px_pct: null });
+  const uniqueMap = (rows, timeOf, valueOf) => {
+    const values = Object.create(null), duplicates = new Set();
+    (rows || []).forEach((row) => {
+      if (!row) return;
+      const rawTime = timeOf(row), rawValue = valueOf(row);
+      if (rawTime == null || rawValue == null) return;
+      const time = Number(rawTime);
+      if (!Number.isFinite(time)) return;
+      const key = String(time);
+      if (Object.prototype.hasOwnProperty.call(values, key) || duplicates.has(key)) {
+        duplicates.add(key);
+        delete values[key];
+        return;
+      }
+      const value = Number(valueOf(row));
+      if (Number.isFinite(value)) values[key] = value;
+      else duplicates.add(key);
+    });
+    return values;
+  };
+  const oiMap = uniqueMap(stats, (s) => s.time, (s) => s.open_interest);
+  const pxMap = uniqueMap(k5, (k) => Math.floor(Number(k[0]) / 1000), (k) => k[4]);
+  const now = nowSec != null ? nowSec : Math.floor(Date.now() / 1000);
+  const done = [...new Set((stats || []).filter((s) => s && s.time != null).map((s) => Number(s.time)))]
+    .filter((t) => Number.isFinite(t) && t % 300 === 0 && t + 300 <= now).sort((a, b) => a - b);
+  const out = { w5: empty(), w25: empty(), w90: empty() };
+  if (!done.length) return out;
+  const T = done[done.length - 1];
+  const seg = (key, startT, endT) => {
+    const o0 = oiMap[startT], o1 = oiMap[endT], p0 = pxMap[startT], p1 = pxMap[endT];
+    if (o0 == null || o1 == null || p0 == null || p1 == null || o0 <= 0 || p0 <= 0) { out[key] = empty(); return; }
+    const oiPct = (o1 / o0 - 1) * 100, pxPct = (p1 / p0 - 1) * 100;
+    if (!Number.isFinite(oiPct) || !Number.isFinite(pxPct)) { out[key] = empty(); return; }
+    if (Math.abs(oiPct) < 1e-6 || Math.abs(pxPct) < 1e-6) { out[key] = { label: '持平', oi_pct: oiPct, px_pct: pxPct }; return; }
+    out[key] = { label: (oiPct > 0 ? '增仓' : '减仓') + (pxPct > 0 ? '上涨' : '下跌'), oi_pct: oiPct, px_pct: pxPct };
+  };
+  seg('w5', T - 300, T);
+  seg('w25', T - 1800, T - 300);
+  seg('w90', T - 7200, T - 1800);
+  return out;
+}
+function oiPriceObsText(o) {
+  const f = (w, name) => (w && w.oi_pct != null)
+    ? name + ' ' + w.label + '(OI' + (w.oi_pct >= 0 ? '+' : '') + w.oi_pct.toFixed(2) + '%/价' + (w.px_pct >= 0 ? '+' : '') + w.px_pct.toFixed(2) + '%)'
+    : name + ' 缺数(NA/NA)';
+  return '观察: OI×价格四态(非开仓依据) | ' + f(o.w5, '5m') + ' | ' + f(o.w25, '前25m') + ' | ' + f(o.w90, '前90m');
+}
+function renderObs() {
+  const box = el('oiPxObs');
+  if (!box || !lastStats) return;
+  box.textContent = oiPriceObsText(oiPriceObs(lastStats, curK5));
+}
+function fetchK5() {
+  g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=5m&limit=30')
+    .then((d) => { curK5 = Array.isArray(d) && d.length ? normK(d) : null; renderObs(); })
+    .catch(() => { curK5 = null; renderObs(); });
+}
+
+function updAll(withAnalysis = false) {
+  fetchK5();
   const jobs = [
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=15m&limit=300'),
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=1h&limit=300'),
     g('/api/v4/futures/usdt/contracts/BTC_USDT'),
-    g('/api/v4/futures/usdt/contract_stats?contract=BTC_USDT&interval=5m&limit=2'),
+    g('/api/v4/futures/usdt/contract_stats?contract=BTC_USDT&interval=5m&limit=30').catch(() => []),
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=4h&limit=120'),
   ];
   Promise.all(jobs).then((rs) => {
     const k15 = normK(rs[0]), k1h = normK(rs[1]), contract = rs[2], stats = rs[3], k4h = normK(rs[4]);
-    if (!Array.isArray(k15) || !k15.length) return;
+    if (k15.length < 22 || k1h.length < 50 || k4h.length < 50) throw new Error('行情不足');
     healCount15++;
     if (healCount15 % 5 === 0) { paint15(k15, false); } else { paint15Inc(k15); }
     const vr1h = vrOf(k1h), vr15 = vrOf(k15);
@@ -345,6 +426,8 @@ function updAll() {
       oi = stats[stats.length - 1].open_interest;
       oiTs = stats[stats.length - 1].time;
     }
+    lastStats = stats;
+    renderObs();
     const oiPrev = curOi, oiPrevTs = curOiTs;
     curOi = oi;
     curOiTs = oiTs;
@@ -371,6 +454,7 @@ function updAll() {
     el('c-fund').textContent = (funding === null || funding === undefined) ? '--' : (funding >= 0 ? '+' : '') + (funding * 100).toFixed(4) + '%';
     let oiTxt = oi ? (oi / 1e8).toFixed(2) + '亿张' : '--';
     if (oi !== null && oiTs != null && oiTs === oiPrevTs) oiTxt += ' 未更新';
+    else if (oi && oiPrev && !(oiPrevTs > 0 && oiTs % 300 === 0 && oiTs - oiPrevTs === 300)) oiTxt += ' 不可比';
     else if (oi && oiPrev) oiTxt += ' (' + ((oi - oiPrev) / oiPrev * 100).toFixed(2) + '%)';
     oiTxt += ' (5m)';
     el('c-oi').textContent = oiTxt;
@@ -381,26 +465,58 @@ function updAll() {
     rd.className = 'reading ' + (READING_CLS[jd[0]] || 'r-idle');
     el('r-reasons').textContent = '判定(实时): ' + jd[1].join('; ') + '; 4h: ' + bg4h;
     el('p-ts').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-  }).catch(() => {});
+    if (withAnalysis) {
+      if (funding == null || !String(funding).trim() || vr1h == null || vr15 == null)
+        throw new Error('指标不足');
+      requestAnalysis({ price, h24, l24, vr1h, vr15, funding: Number(funding),
+                        e20, e50, e20_4h, e50_4h, reading: jd[0] });
+    }
+  }).catch(() => {
+    if (withAnalysis) analysisFailed('行情同步失败，请刷新重试');
+  });
 }
 
-// ---- Agent 分析区(快照动态重载) ----
-function renderAgent() {
-  const a = window.AGENT_ANALYSIS;
-  if (!a) return;
+// ---- 仅在打开或刷新页面时请求一次 AI 分析 ----
+const analysisKey = 'btc-panorama.lastAnalysis';
+function renderAgent(a, warning = '') {
   const rd = el('a-reading');
-  rd.textContent = a.reading || '--';
+  rd.textContent = a.reading;
   rd.className = 'reading ' + (READING_CLS[a.reading] || 'r-idle');
-  el('a-reasons').textContent = '理由: ' + (a.reasons || '--');
-  el('a-advice').textContent = '操作: ' + (a.advice || '--');
-  el('a-src').textContent = (a.ts || '--') + (a.source ? ' · ' + a.source : '');
+  el('a-reasons').textContent = '理由：' + a.reasons;
+  el('a-advice').textContent = '观察：' + a.advice;
+  const price = a.price ? ' · 参考价 ' + fmtN(a.price, 1) : '';
+  el('a-src').textContent = warning + (a.source || '') + ' · ' + (a.ts || '--') + price;
 }
-function loadAnalysis() {
-  const s = document.createElement('script');
-  s.src = 'analysis.js?t=' + Date.now();
-  s.onload = function() { renderAgent(); s.remove(); };
-  s.onerror = function() { s.remove(); };
-  document.head.appendChild(s);
+function analysisFailed(message) {
+  let last;
+  try { last = JSON.parse(localStorage.getItem(analysisKey)); } catch {}
+  if (!last?.reading) last = window.AGENT_ANALYSIS;
+  if (last?.reading) {
+    renderAgent(last, message + ' · 历史分析 · ');
+  } else {
+    el('a-src').textContent = message;
+    el('a-reading').textContent = '暂无分析';
+  }
+}
+async function requestAnalysis(snapshot) {
+  if (location.protocol === 'file:') return analysisFailed('请从桌面快捷方式打开');
+  el('a-src').textContent = '优先 Codex · 备用 Hermes';
+  el('a-reading').textContent = '正在分析…';
+  try {
+    const res = await fetch('/api/analysis', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(snapshot), signal: AbortSignal.timeout(125000)
+    });
+    if (res.status === 429) return analysisFailed('分析繁忙，请稍后刷新');
+    if (res.status === 400) return analysisFailed('行情数据异常，请刷新重试');
+    if (res.status === 502) return analysisFailed('两条通路均失败，请刷新重试');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const a = await res.json();
+    renderAgent(a);
+    try { localStorage.setItem(analysisKey, JSON.stringify(a)); } catch {}
+  } catch {
+    analysisFailed('分析服务未响应，请从桌面快捷方式重新打开');
+  }
 }
 
 // ---- 美股指数条(腾讯行情直连, CORS *, GBK 编码) ----
@@ -428,7 +544,7 @@ async function updIndices() {
   } catch (e) {}
 }
 
-// ---- 新闻区(快照动态重载, 同 analysis.js 机制) ----
+// ---- 新闻区(快照动态重载) ----
 function mkNewsList(elId, items) {
   const box = el(elId);
   box.textContent = '';
@@ -485,16 +601,13 @@ function updFng() {
 }
 
 updIntra();
-updAll();
-renderAgent();
-loadAnalysis();
+updAll(true);
 updIndices();
 renderNews();
 loadNews();
 updFng();
 setInterval(updIntra, 3000);
 setInterval(updAll, 60000);
-setInterval(loadAnalysis, 60000);
 setInterval(updIndices, 60000);
 setInterval(loadNews, 60000);
 setInterval(updFng, 60000);

@@ -1,56 +1,37 @@
-# CODEX_TASK：趋势判断逻辑修复与优化
+# CODEX_TASK：v3.2 审查与修正（2026-12-15）
 
-外部审查（Codex 独立审计）确认 4 个缺陷 + 1 个多周期优化。全部为修 bug 与口径统一，判据阈值数值一律不动。
+Hermes 已把 2026-12-15 群聊结论 + MoA 评审规格（参考 `D:\Hermes Agent\home\cache\scratch\btc-v32-spec-final.txt`，可读）落成 v3.2 改动，**全部在工作树、未 commit**（`git diff` 可看全量）。
+你的任务：**独立审查这些改动，发现问题就直接修**，最后出报告。
+
+## 本轮改了什么
+- `scripts/panorama.py`：新增 `fetch_oi_series(limit=30)`、`_obs_state`、`oi_price_obs`、`oi_price_obs_line`（+`import time`）；`fetch_oi` 改走 series 取末条（签名不变）；main() 加 5m K线 fetch(limit=30)、obs 计算；快照新增第 10 行 `观察: OI×价格四态(非开仓依据) | 5m … | 前25m … | 前90m …`；snap 新增 `oi_price_obs` 字段；`judge()` 两处 reason 文案追加后缀 + 入口白名单注释
+- `scripts/panorama_html.py`：import 新函数；`.obs` CSS + `#oiPxObs` div（`__OIPXOBS__` 占位）；JS 新增 `oiPriceObs/oiPriceObsText/renderObs/fetchK5`；`updAll()` stats limit 2→30 并调用 `renderObs()`；`judgeRT()` 文案追加后缀 + 注释；恐贪卡 label 追加说明；non-fast 分支算 `obs_line`、fast 分支给占位文案
+- `巡盘日志.md`：v3.2 段 + 顶部「打开/刷新页面即判断」说明（另：哨兵 cron 已 paused）
 
 ## 红线（违反即作废）
-- 不改任何判据阈值：量比 2.5/1.5/0.8、funding 0.05%、EMA 周期 20/50、反转窗口 6 根 15m
-- 不动 scripts/write_analysis.py、web/analysis.js、web/news.js、scripts/news_fetch.py
-- 不动 user_data/panorama_history.jsonl 历史数据
-- 不动新闻/情绪/美股指数/分时图模块
-- 不 commit、不改 CODEX_TASK.md 以外无关文件
+- **不改判据阈值/分支/顺序**：量比 2.5 / 1.5 / 0.8 / 0.995、funding 0.0005、近 6 根 15m、前 20 根中位数、EMA 20/50、1h K 线 300 根、1h C>E20>E50 排列
+- 不改快照**原有 9 行**的格式与字段口径（只许新增观察行/新字段）
+- OI×价格四态只能观察：不进 `judge()`/`judgeRT()` 的判定输入输出、不设「去杠杆提示」、不做收益升级；判定输入禁止出现 OI
+- 不动 `scripts/write_analysis.py`、`web/analysis.js`、`web/news.js`、`scripts/news_fetch.py`、`手动交易日志.md`、`user_data/judge_*.md`
+- 不改写 `user_data/panorama_history.jsonl` 的历史行（实跑 append 新行 OK）；不动 `user_data/roundtable_20261215.md`
+- 不 commit、不 push；不改 `CODEX_TASK.md`
 
-## 任务 1：1h K线窗口 60→300 根统一（EMA 预热 bug）
-- scripts/panorama.py：`fetch_ohlcv(SYM, "1h", limit=60)` → limit=300
-- scripts/panorama_html.py 模板 JS updAll()：`interval=1h&limit=60` → `interval=1h&limit=300`
-- 已知证据：60 根算 EMA50≈45,371 vs 300 根≈46,273（差 901 点）
-- 不变项：h24/l24 仍用 k1h.slice(-24) 计算；vol_ratio 前 20 根中位数逻辑不变
+## 审查要点（逐项实测，别只读代码）
+1. **窗口口径**：T=最新已完成 5m 桶；W5 T-300→T；W25 T-1800→T-300；W90 T-7200→T-1800；桶键=桶起点秒（t%300==0）；仅已完成桶（t+300<=now）。请核实 **Gate `contract_stats` 的 `time` 与 `open_interest` 的时点语义**，以及 5m K 线 `t`(开盘) 与 `close`(该桶收盘) 的时点语义——按桶键把两者配对是否存在半根错位？若有确凿证据再给最小修正并写明口径注释；**不确定就只写进报告，不要猜着改**。
+2. **Python/JS 两端同口径**：端点偏移、缺数/持平判定（py `round(x,6)==0` vs JS `Math.abs(x)<1e-6`）、T 的取法（py `now.timestamp()` vs JS `Date.now()`）、缺数显示文案。
+3. **健壮性**：stats/5m K线 少字段、乱序、少桶（<25 个）、重复桶 → 不崩、退化为缺数；JS `fetchK5` 失败不阻塞主判定；`__OIPXOBS__` 在 `--fast` 与全量分支都被替换；HTML 注入安全（html.escape）。
+4. **文案一致性**：py vs JS 两条后缀逐字一致（`1h高潮量(量比 %.1f > 2.5)·时段相关·勿追(非转势)` / `费率极端(%.3f%%)·82天0触发·未检验`）；恐贪 label 文案。
+5. **隔离验证**：同一 judge 输入，加/不加 `oi`/`oi_price_obs` 字段输出逐字一致；judgeRT 同理（JS 侧检查+说明）。
+6. `巡盘日志.md` v3.2 段是否与实现一致（窗口、标签集合、字段名）。
+7. 顺手核实并记录（不一定要改）：`oi_ts` 类型从 API 原值变成 int 是否有影响；`fetch_oi()` 保留但 panorama_html 已不用（import 仍在，无害？）。
 
-## 任务 2：反转判定锚点修复（panorama.py judge() + panorama_html.py judgeRT() 同步改）
-现状 bug：h24/l24 取「最新 24 根 1h 高低」，已包含被检的近 6 根 15m K 线 → 同步数据下「15m 突破 24h 高/低」严格不可能成立。
-修复规格：
-- 对每根被检 15m K 线（近 6 根），其突破锚 = 该 K 线**开盘时间之前**的 24 根 1h K 线的最高价/最低价（h24_before/l24_before）。实现：遍历近 6 根 15m 线，对每根用 k1h 中 t < 该 15m 线开盘 t 的最近 24 根取 max(high)/min(low)
-- 判定破高：事件 K 线 high > h24_before 且 close < h24_before → 记「假突破24h高后收回」
-- 判定破低：事件 K 线 low < l24_before 且 close > l24_before → 记「假突破24h低后收回」
-- 放量：改用该事件 K 线**自身量比**（自身量 / 其前 20 根 15m 成交量中位数 > 1.5）
-- 破高/破低分开记录；理由文本不变（「假突破24h高后收回」「假突破24h低后收回」）
-- python judge() 需要 k1h 数据：main() 已拉 k1h，把 k1h 传入 d 字典（新增键 "k1h"），judge 内部读取
-- JS judgeRT() 同样修改：updAll 已有 k1h（300 根），d 传入增加 k1h
+## 验收（必须真跑，贴实际输出）
+- `.venv/Scripts/python.exe scripts/panorama.py` → 原 9 行格式没变 + 出现第 10 行观察行
+- `.venv/Scripts/python.exe scripts/panorama_html.py` → 生成 `web/panorama.html`；grep `#oiPxObs` 且占位已替换；再跑 `--fast` 不报错
+- 合成数据边界测试（临时 `python -c`，不落文件）：四态全覆盖 / 持平 / 缺数 / 乱序 / 重复桶
+- 零回归：同输入 judge() 有无 OI 字段结果一致
+- 若改了代码：重跑上述
 
-## 任务 3：OI 口径 5m 数据 + 时间戳去重
-- scripts/panorama.py fetch_oi()：contract_stats `interval=1h&limit=2` → `interval=5m&limit=2`（取最后一根）
-- 快照 jsonl 新增字段 `oi_ts`（该 OI 数据点的时间戳，来自 API 返回）
-- oi_chg_vs_history()：比较上一条 jsonl 的 oi 和 oi_ts；若 oi_ts 相同 → 返回特殊标记（如 "stale"），调用方显示「未更新」而非环比%
-- 输出文本快照 OI 行格式保持 `OI x.xx亿张` + 环比或「未更新」，附加 `(5m)` 说明采样粒度
-- 保持 append 模式，绝不改写历史 jsonl 行
-
-## 任务 4：EmaVwapBTC 交叉逻辑修复（user_data/strategies/EmaVwapBTC.py）
-现状 bug：交叉当根即进候选；多头突破用「当根最高价 >= 当根最高价」恒真判断。
-修复规格：
-- 交叉**收盘后**才登记候选（候选状态从下一根起生效）
-- 多头突破：候选生效后，仅随后 3 根内某根收盘价 > 交叉 K 线最高价 → 触发；空头对称：收盘价 < 交叉 K 线最低价
-- 一次触发后候选结束；3 根窗口过期则候选作废
-- UTC 0 点 VWAP 重置交叉保持原有行为不改语义
-- 该策略不在运行中，无运行时风险；改动后不跑回测（回测另行安排）
-
-## 任务 5：4h 背景接入三态判读（多周期优化）
-- scripts/panorama.py：新增拉 4h K线（fetch_ohlcv limit=120），算 4h EMA20/EMA50 排列 → 背景标记：4h多（C>E20>E50）/4h空（C<E20<E50）/4h纠缠；快照文本新增一行「背景: 4h xx」
-- jsonl 快照新增字段 bg4h
-- scripts/panorama_html.py JS：updAll 增加拉 `interval=4h&limit=120`，判读理由区显示「4h: xx」（追加到 r-reasons 文本或独立显示），读数本身仍由 1h+15m 决定（背景不改读数）
-- 页面指标卡区可加一张「4h 背景」卡（可选，若加则 id=c-bg4h）
-
-## 自验（Codex 必须实跑并贴输出）
-1. `.venv/Scripts/python.exe scripts/panorama.py` 实跑成功，输出含「背景: 4h」
-2. `.venv/Scripts/python.exe scripts/panorama_html.py --fast` 生成成功
-3. `.venv/Scripts/python.exe scripts/signal_compare.py` 运行不报错（若 import 接口变化需兼容）
-4. grep 验证判据阈值未变：`grep -n "2.5\|1.5\|0.8\|0.05" scripts/panorama.py | head`
-5. 完成后报告：每个任务的改法一句话 + 实跑输出摘要 + 遗留风险
+## 交付
+- 报告写 `user_data/codex_review_v32_20261215.md`：结论摘要 → findings 表（文件:行 | 问题 | 处置(已修/不改+原因) | 证据）→ 实际跑出的验收输出摘录 → 遗留风险
+- 最后一条消息给 3-6 行摘要（修了什么、没改什么、验收结果）

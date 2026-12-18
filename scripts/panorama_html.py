@@ -3,13 +3,13 @@
 """BTC 盘面 HTML 仪表盘生成器(实时版)。
 
 数据: Gate BTC/USDT 永续。
-输出: web/panorama.html —— 自包含页面骨架,双击即开。
+输出: web/panorama.html —— 通过 run_panorama.bat 启动本地分析服务并打开。
 实时层: 页面加载后由浏览器 JS 直连 Gate 公共 API(CORS 已实测放行):
-      - 价格/24h高低: 5 秒刷新
-      - 15m K线+成交量+EMA、当日 1m 分时图、量比/funding/OI、三态读数: 60 秒刷新
-      - 零常驻进程、零代理,页面开着就活着。
+      - 价格/24h高低、当日 1m 分时图: 3 秒刷新
+      - 15m K线+成交量+EMA、量比/funding/OI、三态读数: 60 秒刷新
+      - 打开或刷新时将行情快照交给本机服务分析。
 规则引擎: JS 端与 python 端同判据,读数实时重算;
-      与 Hermes agent 判读并行,不一致时以巡盘日志为准。
+      与 AI 判读并行,不一致时以巡盘日志为准。
 
 用法: .venv/Scripts/python.exe scripts/panorama_html.py
 """
@@ -23,7 +23,8 @@ from pathlib import Path
 sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8")
 
 import ccxt
-from panorama import background4h, fetch_oi, judge, oi_chg_vs_history
+from panorama import (background4h, fetch_oi, fetch_oi_series, judge, oi_chg_vs_history,
+                      oi_price_obs, oi_price_obs_line)
 
 BASE = Path(__file__).resolve().parent.parent
 WEB = BASE / "web"
@@ -83,6 +84,7 @@ HTML = """<!DOCTYPE html>
   .r-reverse { background: rgba(248,81,73,0.16); color: #f85149; border: 1px solid rgba(248,81,73,0.5); }
   .r-idle { background: rgba(139,148,158,0.14); color: #8b949e; border: 1px solid rgba(139,148,158,0.4); }
   .reasons { color: #8b949e; font-size: 13px; margin: 2px 0 14px; }
+  .obs { color: #8b949e; font-size: 12px; margin: 0 0 12px; }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 12px; }
   .card .label { color: #8b949e; font-size: 12px; margin-bottom: 4px; }
@@ -126,14 +128,15 @@ HTML = """<!DOCTYPE html>
   </div>
   <div class="reading __READING_CLASS__" id="r-reading">__READING__</div>
   <div class="reasons" id="r-reasons">__REASONS__</div>
+  <div class="obs" id="oiPxObs" data-role="observation">__OIPXOBS__</div>
   <div class="indices">
     <div class="idx" id="idx-NDX"><div class="l">纳指100 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
     <div class="idx" id="idx-INX"><div class="l">标普500 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
     <div class="idx" id="idx-DJI"><div class="l">道指 (美东)</div><div class="v">--</div><div class="c">--</div><div class="t">--</div></div>
   </div>
   <div class="agent-box">
-    <div class="a-head">Agent 分析 <span class="a-src" id="a-src">--</span></div>
-    <div class="reading r-idle" id="a-reading">等待分析</div>
+    <div class="a-head">AI 盘面分析 <span class="a-src" id="a-src">--</span></div>
+    <div class="reading r-idle" id="a-reading">正在同步行情…</div>
     <div class="a-line" id="a-reasons">--</div>
     <div class="a-line a-advice" id="a-advice">--</div>
   </div>
@@ -146,9 +149,9 @@ HTML = """<!DOCTYPE html>
     <div class="card"><div class="label">24h 低</div><div class="value" id="c-l24">__L24__</div></div>
     <div class="card"><div class="label">1h EMA20</div><div class="value" id="c-e20">__E20__</div></div>
     <div class="card"><div class="label">1h EMA50</div><div class="value" id="c-e50">__E50__</div></div>
-    <div class="card"><div class="label">恐惧贪婪指数</div><div class="value" id="c-fng">--</div><div class="fng-bar"><div class="fng-fill" id="fng-fill"></div></div><div class="fng-sub" id="fng-sub">--</div></div>
+    <div class="card"><div class="label">恐惧贪婪指数·只测热度不测方向·不作方向依据</div><div class="value" id="c-fng">--</div><div class="fng-bar"><div class="fng-fill" id="fng-fill"></div></div><div class="fng-sub" id="fng-sub">--</div></div>
   </div>
-  <div class="section-title">分时走势 · 当日 1m · 黄=价格线 蓝=均价线(VWAP) · 底部=成交量柱(绿涨红跌) · 基准=当日0点开盘</div>
+  <div class="section-title">分时走势 · 当日 1m · 黄=价格线 蓝=均价线(VWAP) · 底部=成交量柱(绿涨红跌) · 基准=北京时间当日0点<span id="intra-ts" style="float:right;font-weight:400"></span></div>
   <div id="intraday"></div>
   <div class="section-title">15m K线 · 黄=EMA20 蓝=EMA50 · 底部为成交量柱(绿涨红跌)</div>
   <div id="chart"></div>
@@ -163,7 +166,7 @@ HTML = """<!DOCTYPE html>
       <div class="n-list" id="n-stocks">--</div>
     </div>
   </div>
-  <div class="foot">价格+分时 3s 刷新 / 15m K线与指标 60s 刷新 / 美股指数+新闻 60s 刷新 · 实时读数与 Hermes 判读并行,不一致以巡盘日志为准 · 数据: Gate + 腾讯行情,浏览器直连</div>
+  <div class="foot">价格+分时 3s 刷新 / 15m K线与指标 60s 刷新 / 美股指数+新闻 60s 刷新 · 打开或刷新页面时更新 AI 分析（优先 Codex，备用 Hermes）· 与实时读数不一致时以巡盘日志为准 · 数据: Gate + 腾讯行情,浏览器直连</div>
 <script src="lightweight-charts.standalone.production.js"></script>
 <script>__AGENT_JS__</script>
 <script>__NEWS_JS__</script>
@@ -314,7 +317,11 @@ function paintIntraInc(klines1m) {
 
 // ---- 实时数据层 ----
 const API = 'https://api.gateio.ws';
-const g = (path) => fetch(API + path).then((r) => r.json());
+const g = async (path) => {
+  const r = await fetch(API + path, { cache: 'no-store', signal: AbortSignal.timeout(15000) });
+  if (!r.ok) throw new Error('Gate ' + r.status);
+  return r.json();
+};
 
 function updIntra() {
   g('/api/v4/futures/usdt/tickers?contract=BTC_USDT').then((d) => {
@@ -328,11 +335,20 @@ function updIntra() {
     el('c-l24').textContent = fmtN(t.low_24h, 0);
   }).catch(() => {});
   g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=1m&limit=1440').then((d) => {
-    const dayStart = Math.floor(Date.now() / 1000 / 86400) * 86400;
+    // 当日基准 = 北京时间 0 点(UTC 0 点前推 8h),与标题「当日0点开盘」一致
+    const dayStart = Math.floor(Date.now() / 1000 / 86400) * 86400 - 8 * 3600;
     const kl = normK(d.filter((k) => k.t >= dayStart));
     healCount++;
     if (healCount % 100 === 0) { paintIntra(kl); } else { paintIntraInc(kl); }
-  }).catch(() => {});
+    const tsel = el('intra-ts');
+    if (tsel) {
+      tsel.textContent = '同步 ' + new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      tsel.style.color = '#3fb950';
+    }
+  }).catch(() => {
+    const tsel = el('intra-ts');
+    if (tsel) { tsel.textContent = '同步失败'; tsel.style.color = '#f85149'; }
+  });
 }
 
 function vrOf(klines) {
@@ -347,9 +363,12 @@ function vrOf(klines) {
 }
 
 function judgeRT(d) {
+  // v3.2 判定输入白名单: price/h24/l24/vr1h/vr15/funding/e20/e50/klines15/k1h(结构定方向);
+  // OI×价格四态只是观察行(非开仓依据), 禁止进入本函数。
   const fb = [];
   const volumeReasons = [];
-  for (let i = Math.max(0, d.klines15.length - 6); i < d.klines15.length; i++) {
+  // v3.1: 只扫近 6 根已完成K线(最后一根盘中未收盘,收盘前不作数)
+  for (let i = Math.max(0, d.klines15.length - 7); i < d.klines15.length - 1; i++) {
     const k = d.klines15[i];
     const before = (d.k1h || []).filter((hour) => hour[0] < k[0]).slice(-24);
     if (before.length < 24) continue;
@@ -370,9 +389,9 @@ function judgeRT(d) {
   const reversalReasons = fb.concat(volumeReasons);
 
   const exhaustionReasons = [];
-  if (d.vr1h !== null && d.vr1h !== undefined && d.vr1h > 2.5) exhaustionReasons.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)');
+  if (d.vr1h !== null && d.vr1h !== undefined && d.vr1h > 2.5) exhaustionReasons.push('1h高潮量(量比 ' + d.vr1h.toFixed(1) + ' > 2.5)·时段相关·勿追(非转势)');
   if (d.h24 && d.price >= d.h24 * 0.995 && d.vr1h !== null && d.vr1h < 0.8) exhaustionReasons.push('缩量逼近24h高(量价背离嫌疑)');
-  if (d.funding !== null && d.funding !== undefined && Math.abs(d.funding) > 0.0005) exhaustionReasons.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)');
+  if (d.funding !== null && d.funding !== undefined && Math.abs(d.funding) > 0.0005) exhaustionReasons.push('费率极端(' + (d.funding * 100).toFixed(3) + '%)·82天0触发·未检验');
   if (fb.length && !fbv) exhaustionReasons.push(...fb, '收回未放量,警惕反手');
 
   if (fbv && exhaustionReasons.length) return ['冲突:反转确认+衰竭警告', reversalReasons.concat(exhaustionReasons, ['（冲突，默认不出手）'])];
@@ -388,17 +407,80 @@ function judgeRT(d) {
 const READING_CLS = { '延续(多)': 'r-continue', '延续(空)': 'r-continue', '衰竭警告': 'r-warn', '冲突:反转确认+衰竭警告': 'r-warn', '反转确认': 'r-reverse', '垃圾时间': 'r-idle', '启动中': 'r-idle' };
 let curOi = null, curOiTs = null;
 
-function updAll() {
+// ---- v3.2 OI×价格 四态观察(只记录·非开仓依据; 不进 judgeRT 判定) ----
+let curK5 = null, lastStats = null;
+function oiPriceObs(stats, k5, nowSec) {
+  const empty = () => ({ label: '缺数', oi_pct: null, px_pct: null });
+  const uniqueMap = (rows, timeOf, valueOf) => {
+    const values = Object.create(null), duplicates = new Set();
+    (rows || []).forEach((row) => {
+      if (!row) return;
+      const rawTime = timeOf(row), rawValue = valueOf(row);
+      if (rawTime == null || rawValue == null) return;
+      const time = Number(rawTime);
+      if (!Number.isFinite(time)) return;
+      const key = String(time);
+      if (Object.prototype.hasOwnProperty.call(values, key) || duplicates.has(key)) {
+        duplicates.add(key);
+        delete values[key];
+        return;
+      }
+      const value = Number(valueOf(row));
+      if (Number.isFinite(value)) values[key] = value;
+      else duplicates.add(key);
+    });
+    return values;
+  };
+  const oiMap = uniqueMap(stats, (s) => s.time, (s) => s.open_interest);
+  const pxMap = uniqueMap(k5, (k) => Math.floor(Number(k[0]) / 1000), (k) => k[4]);
+  const now = nowSec != null ? nowSec : Math.floor(Date.now() / 1000);
+  const done = [...new Set((stats || []).filter((s) => s && s.time != null).map((s) => Number(s.time)))]
+    .filter((t) => Number.isFinite(t) && t % 300 === 0 && t + 300 <= now).sort((a, b) => a - b);
+  const out = { w5: empty(), w25: empty(), w90: empty() };
+  if (!done.length) return out;
+  const T = done[done.length - 1];
+  const seg = (key, startT, endT) => {
+    const o0 = oiMap[startT], o1 = oiMap[endT], p0 = pxMap[startT], p1 = pxMap[endT];
+    if (o0 == null || o1 == null || p0 == null || p1 == null || o0 <= 0 || p0 <= 0) { out[key] = empty(); return; }
+    const oiPct = (o1 / o0 - 1) * 100, pxPct = (p1 / p0 - 1) * 100;
+    if (!Number.isFinite(oiPct) || !Number.isFinite(pxPct)) { out[key] = empty(); return; }
+    if (Math.abs(oiPct) < 1e-6 || Math.abs(pxPct) < 1e-6) { out[key] = { label: '持平', oi_pct: oiPct, px_pct: pxPct }; return; }
+    out[key] = { label: (oiPct > 0 ? '增仓' : '减仓') + (pxPct > 0 ? '上涨' : '下跌'), oi_pct: oiPct, px_pct: pxPct };
+  };
+  seg('w5', T - 300, T);
+  seg('w25', T - 1800, T - 300);
+  seg('w90', T - 7200, T - 1800);
+  return out;
+}
+function oiPriceObsText(o) {
+  const f = (w, name) => (w && w.oi_pct != null)
+    ? name + ' ' + w.label + '(OI' + (w.oi_pct >= 0 ? '+' : '') + w.oi_pct.toFixed(2) + '%/价' + (w.px_pct >= 0 ? '+' : '') + w.px_pct.toFixed(2) + '%)'
+    : name + ' 缺数(NA/NA)';
+  return '观察: OI×价格四态(非开仓依据) | ' + f(o.w5, '5m') + ' | ' + f(o.w25, '前25m') + ' | ' + f(o.w90, '前90m');
+}
+function renderObs() {
+  const box = el('oiPxObs');
+  if (!box || !lastStats) return;
+  box.textContent = oiPriceObsText(oiPriceObs(lastStats, curK5));
+}
+function fetchK5() {
+  g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=5m&limit=30')
+    .then((d) => { curK5 = Array.isArray(d) && d.length ? normK(d) : null; renderObs(); })
+    .catch(() => { curK5 = null; renderObs(); });
+}
+
+function updAll(withAnalysis = false) {
+  fetchK5();
   const jobs = [
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=15m&limit=300'),
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=1h&limit=300'),
     g('/api/v4/futures/usdt/contracts/BTC_USDT'),
-    g('/api/v4/futures/usdt/contract_stats?contract=BTC_USDT&interval=5m&limit=2'),
+    g('/api/v4/futures/usdt/contract_stats?contract=BTC_USDT&interval=5m&limit=30').catch(() => []),
     g('/api/v4/futures/usdt/candlesticks?contract=BTC_USDT&interval=4h&limit=120'),
   ];
   Promise.all(jobs).then((rs) => {
     const k15 = normK(rs[0]), k1h = normK(rs[1]), contract = rs[2], stats = rs[3], k4h = normK(rs[4]);
-    if (!Array.isArray(k15) || !k15.length) return;
+    if (k15.length < 22 || k1h.length < 50 || k4h.length < 50) throw new Error('行情不足');
     healCount15++;
     if (healCount15 % 5 === 0) { paint15(k15, false); } else { paint15Inc(k15); }
     const vr1h = vrOf(k1h), vr15 = vrOf(k15);
@@ -408,6 +490,8 @@ function updAll() {
       oi = stats[stats.length - 1].open_interest;
       oiTs = stats[stats.length - 1].time;
     }
+    lastStats = stats;
+    renderObs();
     const oiPrev = curOi, oiPrevTs = curOiTs;
     curOi = oi;
     curOiTs = oiTs;
@@ -434,6 +518,7 @@ function updAll() {
     el('c-fund').textContent = (funding === null || funding === undefined) ? '--' : (funding >= 0 ? '+' : '') + (funding * 100).toFixed(4) + '%';
     let oiTxt = oi ? (oi / 1e8).toFixed(2) + '亿张' : '--';
     if (oi !== null && oiTs != null && oiTs === oiPrevTs) oiTxt += ' 未更新';
+    else if (oi && oiPrev && !(oiPrevTs > 0 && oiTs % 300 === 0 && oiTs - oiPrevTs === 300)) oiTxt += ' 不可比';
     else if (oi && oiPrev) oiTxt += ' (' + ((oi - oiPrev) / oiPrev * 100).toFixed(2) + '%)';
     oiTxt += ' (5m)';
     el('c-oi').textContent = oiTxt;
@@ -444,26 +529,58 @@ function updAll() {
     rd.className = 'reading ' + (READING_CLS[jd[0]] || 'r-idle');
     el('r-reasons').textContent = '判定(实时): ' + jd[1].join('; ') + '; 4h: ' + bg4h;
     el('p-ts').textContent = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-  }).catch(() => {});
+    if (withAnalysis) {
+      if (funding == null || !String(funding).trim() || vr1h == null || vr15 == null)
+        throw new Error('指标不足');
+      requestAnalysis({ price, h24, l24, vr1h, vr15, funding: Number(funding),
+                        e20, e50, e20_4h, e50_4h, reading: jd[0] });
+    }
+  }).catch(() => {
+    if (withAnalysis) analysisFailed('行情同步失败，请刷新重试');
+  });
 }
 
-// ---- Agent 分析区(快照动态重载) ----
-function renderAgent() {
-  const a = window.AGENT_ANALYSIS;
-  if (!a) return;
+// ---- 仅在打开或刷新页面时请求一次 AI 分析 ----
+const analysisKey = 'btc-panorama.lastAnalysis';
+function renderAgent(a, warning = '') {
   const rd = el('a-reading');
-  rd.textContent = a.reading || '--';
+  rd.textContent = a.reading;
   rd.className = 'reading ' + (READING_CLS[a.reading] || 'r-idle');
-  el('a-reasons').textContent = '理由: ' + (a.reasons || '--');
-  el('a-advice').textContent = '操作: ' + (a.advice || '--');
-  el('a-src').textContent = (a.ts || '--') + (a.source ? ' · ' + a.source : '');
+  el('a-reasons').textContent = '理由：' + a.reasons;
+  el('a-advice').textContent = '观察：' + a.advice;
+  const price = a.price ? ' · 参考价 ' + fmtN(a.price, 1) : '';
+  el('a-src').textContent = warning + (a.source || '') + ' · ' + (a.ts || '--') + price;
 }
-function loadAnalysis() {
-  const s = document.createElement('script');
-  s.src = 'analysis.js?t=' + Date.now();
-  s.onload = function() { renderAgent(); s.remove(); };
-  s.onerror = function() { s.remove(); };
-  document.head.appendChild(s);
+function analysisFailed(message) {
+  let last;
+  try { last = JSON.parse(localStorage.getItem(analysisKey)); } catch {}
+  if (!last?.reading) last = window.AGENT_ANALYSIS;
+  if (last?.reading) {
+    renderAgent(last, message + ' · 历史分析 · ');
+  } else {
+    el('a-src').textContent = message;
+    el('a-reading').textContent = '暂无分析';
+  }
+}
+async function requestAnalysis(snapshot) {
+  if (location.protocol === 'file:') return analysisFailed('请从桌面快捷方式打开');
+  el('a-src').textContent = '优先 Codex · 备用 Hermes';
+  el('a-reading').textContent = '正在分析…';
+  try {
+    const res = await fetch('/api/analysis', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(snapshot), signal: AbortSignal.timeout(125000)
+    });
+    if (res.status === 429) return analysisFailed('分析繁忙，请稍后刷新');
+    if (res.status === 400) return analysisFailed('行情数据异常，请刷新重试');
+    if (res.status === 502) return analysisFailed('两条通路均失败，请刷新重试');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const a = await res.json();
+    renderAgent(a);
+    try { localStorage.setItem(analysisKey, JSON.stringify(a)); } catch {}
+  } catch {
+    analysisFailed('分析服务未响应，请从桌面快捷方式重新打开');
+  }
 }
 
 // ---- 美股指数条(腾讯行情直连, CORS *, GBK 编码) ----
@@ -491,7 +608,7 @@ async function updIndices() {
   } catch (e) {}
 }
 
-// ---- 新闻区(快照动态重载, 同 analysis.js 机制) ----
+// ---- 新闻区(快照动态重载) ----
 function mkNewsList(elId, items) {
   const box = el(elId);
   box.textContent = '';
@@ -548,16 +665,13 @@ function updFng() {
 }
 
 updIntra();
-updAll();
-renderAgent();
-loadAnalysis();
+updAll(true);
 updIndices();
 renderNews();
 loadNews();
 updFng();
 setInterval(updIntra, 3000);
 setInterval(updAll, 60000);
-setInterval(loadAnalysis, 60000);
 setInterval(updIndices, 60000);
 setInterval(loadNews, 60000);
 setInterval(updFng, 60000);
@@ -580,6 +694,7 @@ def main():
         price = chg = e20_1h = e50_1h = vr1h = vr15 = h24 = l24 = oi = oi_chg = funding = None
         k15 = []
         reading, reasons = "启动中", ["页面实时层启动中,数据 3 秒内填充"]
+        obs_line = "观察: OI×价格四态(非开仓依据) | 等待数据…"
     else:
         ex = ccxt.gate({"options": {"defaultType": "swap"}, "enableRateLimit": True, "timeout": 20000})
         tick = ex.fetch_ticker(SYM)
@@ -602,8 +717,11 @@ def main():
         vr15 = vol_ratio(k15)
         h24 = max(k[2] for k in k1h[-24:])
         l24 = min(k[3] for k in k1h[-24:])
-        oi, oi_ts = fetch_oi()
+        k5 = ex.fetch_ohlcv(SYM, "5m", limit=30)
+        oi_series = fetch_oi_series(limit=30)
+        oi, oi_ts = (oi_series[-1][1], oi_series[-1][0]) if oi_series else (None, None)
         oi_chg = oi_chg_vs_history(oi, oi_ts, HIST)
+        obs_line = oi_price_obs_line(oi_price_obs(oi_series, [(int(k[0] // 1000), k[4]) for k in k5]))
 
         d = {
             "price": price, "h24": h24, "l24": l24,
@@ -640,6 +758,8 @@ def main():
     oi_txt = ("%s亿张" % fmt_num(oi / 1e8, 2)) if oi else "--"
     if oi_chg == "stale":
         oi_txt += " 未更新"
+    elif oi_chg == 'gap':
+        oi_txt += ' 不可比'
     elif oi_chg is not None:
         oi_txt += " (%.2f%%)" % oi_chg
     oi_txt += " (5m)"
@@ -666,6 +786,7 @@ def main():
             .replace("__E20__", fmt_num(e20_1h, 0))
             .replace("__E50__", fmt_num(e50_1h, 0))
             .replace("__DATA__", data_js)
+            .replace("__OIPXOBS__", html.escape(obs_line))
             .replace("__AGENT_JS__", agent_js)
             .replace("__NEWS_JS__", news_js))
 

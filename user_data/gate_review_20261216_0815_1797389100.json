@@ -1,0 +1,1338 @@
+{
+  "start": 1797380100,
+  "end": 1797389100,
+  "timezone": "UTC+08",
+  "archive_cutoff": 1797390063,
+  "rule": "92e183d65a04049f90bd079426d77d5cf9298414a74c27f2fba9f94e75eb6b32",
+  "live": [
+    {
+      "slot": 1797380100,
+      "event_time": 1797380160,
+      "ingested_at": 1797380163,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797380400,
+      "event_time": 1797380460,
+      "ingested_at": 1797380463,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797380700,
+      "event_time": 1797380760,
+      "ingested_at": 1797380763,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797381000,
+      "event_time": 1797381060,
+      "ingested_at": 1797381063,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797381300,
+      "event_time": 1797381360,
+      "ingested_at": 1797381363,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797381600,
+      "event_time": 1797381660,
+      "ingested_at": 1797381663,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797381900,
+      "event_time": 1797381960,
+      "ingested_at": 1797381963,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797382200,
+      "event_time": 1797382260,
+      "ingested_at": 1797382263,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797382500,
+      "event_time": 1797382560,
+      "ingested_at": 1797382563,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 7.48e-05
+    },
+    {
+      "slot": 1797382800,
+      "event_time": 1797382860,
+      "ingested_at": 1797382863,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797383100,
+      "event_time": 1797383160,
+      "ingested_at": 1797383163,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797383400,
+      "event_time": 1797383460,
+      "ingested_at": 1797383463,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797383700,
+      "event_time": 1797383760,
+      "ingested_at": 1797383763,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797384000,
+      "event_time": 1797384060,
+      "ingested_at": 1797384063,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797384300,
+      "event_time": 1797384361,
+      "ingested_at": 1797384364,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797384900,
+      "event_time": 1797384960,
+      "ingested_at": 1797384963,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797385200,
+      "event_time": 1797385259,
+      "ingested_at": 1797385262,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 9.81e-05
+    },
+    {
+      "slot": 1797385500,
+      "event_time": 1797385559,
+      "ingested_at": 1797385562,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797385800,
+      "event_time": 1797385859,
+      "ingested_at": 1797385862,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797386100,
+      "event_time": 1797386159,
+      "ingested_at": 1797386162,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 0.0001
+    },
+    {
+      "slot": 1797386400,
+      "event_time": 1797386459,
+      "ingested_at": 1797386462,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 9.57e-05
+    },
+    {
+      "slot": 1797386700,
+      "event_time": 1797386759,
+      "ingested_at": 1797386762,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 7.91e-05
+    },
+    {
+      "slot": 1797387000,
+      "event_time": 1797387059,
+      "ingested_at": 1797387062,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 8.21e-05
+    },
+    {
+      "slot": 1797387300,
+      "event_time": 1797387359,
+      "ingested_at": 1797387362,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 7.19e-05
+    },
+    {
+      "slot": 1797387600,
+      "event_time": 1797387660,
+      "ingested_at": 1797387664,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 6.31e-05
+    },
+    {
+      "slot": 1797387900,
+      "event_time": 1797387960,
+      "ingested_at": 1797387964,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 5.67e-05
+    },
+    {
+      "slot": 1797388200,
+      "event_time": 1797388260,
+      "ingested_at": 1797388263,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 5.78e-05
+    },
+    {
+      "slot": 1797388500,
+      "event_time": 1797388561,
+      "ingested_at": 1797388564,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 5.72e-05
+    },
+    {
+      "slot": 1797388800,
+      "event_time": 1797388860,
+      "ingested_at": 1797388863,
+      "reading": "延续(空)",
+      "match": null,
+      "ticker_funding": 5.78e-05
+    }
+  ],
+  "stats": {
+    "expected": 30,
+    "observed": 29,
+    "missing": 1,
+    "missing_rate": 0.033333333333333326,
+    "reversal_rate": 0.0,
+    "matched": 0,
+    "ticker_funding": {
+      "正向": {
+        "valid": 29,
+        "hits": 0,
+        "edges": 0,
+        "minutes": 0,
+        "unknown_start": 0
+      },
+      "负向": {
+        "valid": 29,
+        "hits": 0,
+        "edges": 0,
+        "minutes": 0,
+        "unknown_start": 0
+      }
+    }
+  },
+  "research": [
+    {
+      "event_time": 1797381000,
+      "source": "历史收盘重算",
+      "close": 44493.4,
+      "vr15": 1.1464567427582892,
+      "vr1h": 1.1695611525738412,
+      "trend15": [
+        "15m 空(C=44,493 E20=44,864 E50=45,081)",
+        44863.535543467304,
+        45080.748847020484
+      ],
+      "trend1h": [
+        "1h 空(C=44,285 E20=45,208 E50=45,854)",
+        45208.40980323359,
+        45853.51309798936
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797379200,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.2068,
+          "px_pct": 0.244,
+          "start": 1797380400,
+          "end": 1797380700
+        },
+        "25m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.5638,
+          "px_pct": 0.2263,
+          "start": 1797378900,
+          "end": 1797380400
+        },
+        "90m": {
+          "label": "增仓下跌",
+          "oi_pct": 3.2378,
+          "px_pct": -2.2268,
+          "start": 1797373500,
+          "end": 1797378900
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797375600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.0911733095064888
+        },
+        {
+          "open_time": 1797376500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 3.304094944855453
+        },
+        {
+          "open_time": 1797377400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 2.9968464368870547
+        },
+        {
+          "open_time": 1797378300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1247572951550353
+        },
+        {
+          "open_time": 1797379200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.657656189842666
+        },
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797381900,
+      "source": "历史收盘重算",
+      "close": 44600.3,
+      "vr15": 1.6584719005509243,
+      "vr1h": 1.1695611525738412,
+      "trend15": [
+        "15m 空(C=44,600 E20=44,839 E50=45,071)",
+        44839.36840753762,
+        45070.88111381337
+      ],
+      "trend1h": [
+        "1h 空(C=44,285 E20=45,208 E50=45,854)",
+        45208.40980323359,
+        45853.51309798936
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797379200,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.193,
+          "px_pct": 0.0568,
+          "start": 1797381300,
+          "end": 1797381600
+        },
+        "25m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.1002,
+          "px_pct": 0.975,
+          "start": 1797379800,
+          "end": 1797381300
+        },
+        "90m": {
+          "label": "增仓下跌",
+          "oi_pct": 3.307,
+          "px_pct": -1.7898,
+          "start": 1797374400,
+          "end": 1797379800
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797376500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 3.304094944855453
+        },
+        {
+          "open_time": 1797377400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 2.9968464368870547
+        },
+        {
+          "open_time": 1797378300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1247572951550353
+        },
+        {
+          "open_time": 1797379200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.657656189842666
+        },
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        },
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797382800,
+      "source": "历史收盘重算",
+      "close": 44448.4,
+      "vr15": 1.3078254198719008,
+      "vr1h": 0.7512182232101077,
+      "trend15": [
+        "15m 空(C=44,448 E20=44,803 E50=45,052)",
+        44802.954795354155,
+        45051.70006832778
+      ],
+      "trend1h": [
+        "1h 空(C=44,448 E20=45,136 E50=45,798)",
+        45136.02791721141,
+        45798.414097356486
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797382800,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.019,
+          "px_pct": 0.0383,
+          "start": 1797382200,
+          "end": 1797382500
+        },
+        "25m": {
+          "label": "减仓下跌",
+          "oi_pct": -0.0701,
+          "px_pct": -0.1393,
+          "start": 1797380700,
+          "end": 1797382200
+        },
+        "90m": {
+          "label": "增仓下跌",
+          "oi_pct": 3.9341,
+          "px_pct": -1.2428,
+          "start": 1797375300,
+          "end": 1797380700
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797377400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 2.9968464368870547
+        },
+        {
+          "open_time": 1797378300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1247572951550353
+        },
+        {
+          "open_time": 1797379200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.657656189842666
+        },
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        },
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        },
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797383700,
+      "source": "历史收盘重算",
+      "close": 44471.0,
+      "vr15": 1.30066429951738,
+      "vr1h": 0.7512182232101077,
+      "trend15": [
+        "15m 空(C=44,471 E20=44,772 E50=45,037)",
+        44772.38254254771,
+        45037.474587584424
+      ],
+      "trend1h": [
+        "1h 空(C=44,448 E20=45,136 E50=45,798)",
+        45136.02791721141,
+        45798.414097356486
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797382800,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.683,
+          "px_pct": 0.1924,
+          "start": 1797383100,
+          "end": 1797383400
+        },
+        "25m": {
+          "label": "增仓下跌",
+          "oi_pct": 0.2534,
+          "px_pct": -0.4814,
+          "start": 1797381600,
+          "end": 1797383100
+        },
+        "90m": {
+          "label": "增仓下跌",
+          "oi_pct": 3.5555,
+          "px_pct": -0.3238,
+          "start": 1797376200,
+          "end": 1797381600
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797378300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1247572951550353
+        },
+        {
+          "open_time": 1797379200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.657656189842666
+        },
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        },
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        },
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        },
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797384600,
+      "source": "历史收盘重算",
+      "close": 44560.8,
+      "vr15": 1.4516195566171906,
+      "vr1h": 0.7512182232101077,
+      "trend15": [
+        "15m 空(C=44,561 E20=44,753 E50=45,023)",
+        44752.889989357005,
+        45023.02084376752
+      ],
+      "trend1h": [
+        "1h 空(C=44,448 E20=45,136 E50=45,798)",
+        45136.02791721141,
+        45798.414097356486
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797382800,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "减仓上涨",
+          "oi_pct": -0.4344,
+          "px_pct": 0.066,
+          "start": 1797384000,
+          "end": 1797384300
+        },
+        "25m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.6201,
+          "px_pct": 0.1867,
+          "start": 1797382500,
+          "end": 1797384000
+        },
+        "90m": {
+          "label": "增仓上涨",
+          "oi_pct": 2.3887,
+          "px_pct": 0.1205,
+          "start": 1797377100,
+          "end": 1797382500
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797379200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.657656189842666
+        },
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        },
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        },
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        },
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        },
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797385500,
+      "source": "历史收盘重算",
+      "close": 44476.5,
+      "vr15": 1.3025417977374936,
+      "vr1h": 0.7512182232101077,
+      "trend15": [
+        "15m 空(C=44,476 E20=44,727 E50=45,009)",
+        44726.997689628806,
+        45008.536032175565
+      ],
+      "trend1h": [
+        "1h 空(C=44,448 E20=45,136 E50=45,798)",
+        45136.02791721141,
+        45798.414097356486
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797382800,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓下跌",
+          "oi_pct": 0.2802,
+          "px_pct": -0.2015,
+          "start": 1797384900,
+          "end": 1797385200
+        },
+        "25m": {
+          "label": "减仓上涨",
+          "oi_pct": -0.2759,
+          "px_pct": 0.2143,
+          "start": 1797383400,
+          "end": 1797384900
+        },
+        "90m": {
+          "label": "增仓上涨",
+          "oi_pct": 2.2432,
+          "px_pct": 0.1031,
+          "start": 1797378000,
+          "end": 1797383400
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797380100,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.1464567427582892
+        },
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        },
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        },
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        },
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        },
+        {
+          "open_time": 1797384600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3025417977374936
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797386400,
+      "source": "历史收盘重算",
+      "close": 44590.0,
+      "vr15": 0.912189839553867,
+      "vr1h": 0.7581581605475467,
+      "trend15": [
+        "15m 空(C=44,590 E20=44,714 E50=45,004)",
+        44714.34615893702,
+        45003.51892276521
+      ],
+      "trend1h": [
+        "1h 空(C=44,590 E20=45,084 E50=45,751)",
+        45084.02525842943,
+        45751.02812792696
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797386400,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.2163,
+          "px_pct": 0.0269,
+          "start": 1797385800,
+          "end": 1797386100
+        },
+        "25m": {
+          "label": "增仓上涨",
+          "oi_pct": 1.2401,
+          "px_pct": 0.0386,
+          "start": 1797384300,
+          "end": 1797385800
+        },
+        "90m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.9046,
+          "px_pct": 0.623,
+          "start": 1797378900,
+          "end": 1797384300
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797381000,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.6584719005509243
+        },
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        },
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        },
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        },
+        {
+          "open_time": 1797384600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3025417977374936
+        },
+        {
+          "open_time": 1797385500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.912189839553867
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797387300,
+      "source": "历史收盘重算",
+      "close": 44587.9,
+      "vr15": 1.4252717318876504,
+      "vr1h": 0.7581581605475467,
+      "trend15": [
+        "15m 空(C=44,588 E20=44,703 E50=44,996)",
+        44702.667077518236,
+        44996.13928593004
+      ],
+      "trend1h": [
+        "1h 空(C=44,590 E20=45,084 E50=45,751)",
+        45084.02525842943,
+        45751.02812792696
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797386400,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓下跌",
+          "oi_pct": 0.0761,
+          "px_pct": -0.121,
+          "start": 1797386700,
+          "end": 1797387000
+        },
+        "25m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.6422,
+          "px_pct": 0.3719,
+          "start": 1797385200,
+          "end": 1797386700
+        },
+        "90m": {
+          "label": "增仓上涨",
+          "oi_pct": 1.2378,
+          "px_pct": 0.7518,
+          "start": 1797379800,
+          "end": 1797385200
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797381900,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3078254198719008
+        },
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        },
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        },
+        {
+          "open_time": 1797384600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3025417977374936
+        },
+        {
+          "open_time": 1797385500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.912189839553867
+        },
+        {
+          "open_time": 1797386400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4252717318876504
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797388200,
+      "source": "历史收盘重算",
+      "close": 44554.9,
+      "vr15": 0.631430986379213,
+      "vr1h": 0.7581581605475467,
+      "trend15": [
+        "15m 空(C=44,555 E20=44,689 E50=44,990)",
+        44688.99361564402,
+        44989.54616515925
+      ],
+      "trend1h": [
+        "1h 空(C=44,590 E20=45,084 E50=45,751)",
+        45084.02525842943,
+        45751.02812792696
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797386400,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "减仓下跌",
+          "oi_pct": -0.0557,
+          "px_pct": -0.2175,
+          "start": 1797387600,
+          "end": 1797387900
+        },
+        "25m": {
+          "label": "减仓上涨",
+          "oi_pct": -0.2267,
+          "px_pct": 0.139,
+          "start": 1797386100,
+          "end": 1797387600
+        },
+        "90m": {
+          "label": "增仓上涨",
+          "oi_pct": 1.5928,
+          "px_pct": 0.2171,
+          "start": 1797380700,
+          "end": 1797386100
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797382800,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.30066429951738
+        },
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        },
+        {
+          "open_time": 1797384600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3025417977374936
+        },
+        {
+          "open_time": 1797385500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.912189839553867
+        },
+        {
+          "open_time": 1797386400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4252717318876504
+        },
+        {
+          "open_time": 1797387300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.631430986379213
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    },
+    {
+      "event_time": 1797389100,
+      "source": "历史收盘重算",
+      "close": 44813.1,
+      "vr15": 1.58967350996236,
+      "vr1h": 0.7581581605475467,
+      "trend15": [
+        "15m 纠缠(C=44,813 E20=44,701 E50=44,995)",
+        44701.07898868743,
+        44994.56368230162
+      ],
+      "trend1h": [
+        "1h 空(C=44,590 E20=45,084 E50=45,751)",
+        45084.02525842943,
+        45751.02812792696
+      ],
+      "h24": 46162.5,
+      "hour_close": 1797386400,
+      "background": "4h空",
+      "oi_price_obs": {
+        "5m": {
+          "label": "增仓上涨",
+          "oi_pct": 0.4069,
+          "px_pct": 0.1213,
+          "start": 1797388500,
+          "end": 1797388800
+        },
+        "25m": {
+          "label": "减仓上涨",
+          "oi_pct": -0.4912,
+          "px_pct": 0.3833,
+          "start": 1797387000,
+          "end": 1797388500
+        },
+        "90m": {
+          "label": "增仓下跌",
+          "oi_pct": 1.6673,
+          "px_pct": -0.0278,
+          "start": 1797381600,
+          "end": 1797387000
+        },
+        "note": "非开仓依据"
+      },
+      "events": [
+        {
+          "open_time": 1797383700,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4516195566171906
+        },
+        {
+          "open_time": 1797384600,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.3025417977374936
+        },
+        {
+          "open_time": 1797385500,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.912189839553867
+        },
+        {
+          "open_time": 1797386400,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.4252717318876504
+        },
+        {
+          "open_time": 1797387300,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 0.631430986379213
+        },
+        {
+          "open_time": 1797388200,
+          "closed": true,
+          "lo": 43650.0,
+          "hi": 46162.5,
+          "down": false,
+          "up": false,
+          "ratio": 1.58967350996236
+        }
+      ],
+      "exhaustion": {
+        "volume": false,
+        "near_high": false,
+        "funding": null,
+        "weak_reclaim": false
+      },
+      "reversal": false
+    }
+  ],
+  "settlements": []
+}

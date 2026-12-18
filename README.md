@@ -35,6 +35,11 @@ _Asymmetric 1:2 Risk/Reward payoff, 2-stage armed breakout execution, liquidatio
 
 * * *
 
+> **Attribution / 来源说明**
+>
+> 本仓库基于 [xenoxavier/freqtrade-ema-vwap](https://github.com/xenoxavier/freqtrade-ema-vwap)（MIT License，© 2026 Richard）修改而来；原始 `LICENSE` 与署名予以保留。
+> 本地改动：BTC 盘面巡盘 / Gate 数据归档与复核 / 新闻与恐惧贪婪指标 / 判据口径修复等（详见 git log）。
+
 ## ✨ Overview
 
 `EmaVwapLong` is a production-grade algorithmic trading strategy built for [Freqtrade](https://www.freqtrade.io/). It detects early momentum shifts when a short-term trend (**EMA9**) crosses above the institutional benchmark volume level (**Daily-Anchored VWAP**) and enters only when price confirms the breakout above the high of the crossover candle.
